@@ -1,5 +1,18 @@
 # WRISTAI 官网（GitHub Pages 托管）
 
+## 已上线地址
+
+| 线路 | 地址 | 说明 |
+|---|---|---|
+| GitHub Pages 主站 | https://velvetine13245.github.io/wristai/ | 开源社区托管（海外/全局） |
+| 国内镜像站 | https://workbuddy.link/p/3MKMwRoi9LElg1cJAZSIjB | WorkBuddy 托管，国内 CDN 加速 |
+| 国内镜像 APK 直链 | https://workbuddy-space-static.codebuddy.work/page/3MKMwRoi9LElg1cJAZSIjB/8t4nSQrQgPjA/wristai.apk | 直接下载安装包 |
+| GitHub 仓库 | https://github.com/Velvetine13245/wristai | 源码与站点文件 |
+
+> 国内访问 GitHub 不稳定时，用镜像站或镜像直链下载即可，安装包与主站完全一致（MD5 `5c4ead9054063c674fdf6c5b5488d378`）。
+
+---
+
 本目录就是可直接部署到 **GitHub Pages** 的静态站点。包含：
 - `index.html`：下载站首页（下载 APK、功能介绍、安装步骤、QQ群等）
 - `wristai.apk`：WRISTAI v3.3 安装包
