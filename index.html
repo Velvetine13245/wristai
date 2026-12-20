@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WRISTAI · 下载安装</title>
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+:root{--accent:#1a1a1a;--accent-d:#000000;--text:#1a1a1a;--muted:#666666;--line:#e6e6e6;--bg:#fafafa;--serif:Georgia,"Times New Roman","Songti SC",serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:22px;font-weight:600}
+.brand svg{width:30px;height:30px;color:var(--accent)}
+.brand .brand-ico{width:30px;height:30px;border-radius:8px;object-fit:cover}
+.badge{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:5px 11px;border-radius:20px;background:#fff}
+.hero{text-align:center;padding:70px 0 40px}
+.hero .hero-icon{width:92px;height:92px;color:var(--accent);margin:0 auto 24px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.18))}
+.hero h1{font-family:var(--serif);font-size:clamp(32px,6vw,50px);line-height:1.2;margin:0 0 16px;font-weight:600;letter-spacing:-.5px}
+.hero p.sub{font-size:17px;color:var(--muted);max-width:560px;margin:0 auto 32px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;transition:.18s}
+.btn svg{width:19px;height:19px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.btn-primary:hover{background:var(--accent-d);transform:translateY(-2px)}
+.btn-ghost{background:#fff;color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:#cccccc;transform:translateY(-2px)}
+.notice{display:inline-block;margin-top:18px;font-size:12.5px;color:#555;background:#f2f2f2;border:1px solid #e5e5e5;padding:8px 14px;border-radius:9px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:30px 0 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:24px;box-shadow:0 4px 16px rgba(60,50,35,.04)}
+.card .ic{width:42px;height:42px;border-radius:11px;background:#f0f0f0;color:var(--accent);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.card .ic svg{width:22px;height:22px}
+.card h3{font-family:var(--serif);font-size:18px;margin:0 0 8px;font-weight:600}
+.card p{font-size:13.5px;color:var(--muted);margin:0}
+.section{padding:20px 0 56px}
+.section h2{font-family:var(--serif);font-size:27px;text-align:center;margin:0 0 30px;font-weight:600}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.step{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 22px 22px 62px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:20px;top:22px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.step h4{margin:2px 0 6px;font-size:15px}
+.step p{margin:0;font-size:13px;color:var(--muted)}
+.keys{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;max-width:680px;margin:0 auto}
+.keys h3{margin:0 0 14px;font-family:var(--serif);font-size:19px}
+.keys .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.keys .row>div{flex:1;min-width:200px}
+.keys label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:#373737}
+.keys input,.keys select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;outline:none;background:#fdfdfd}
+.keys input:focus,.keys select:focus{border-color:var(--accent)}
+.keys small{font-size:12px;color:var(--muted)}
+footer{text-align:center;padding:34px 0 46px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.disc{background:#f5f5f5;border:1px solid #e6e6e6;border-radius:12px;padding:16px 18px;font-size:12.5px;color:#555;max-width:680px;margin:0 auto 40px}
+.disc b{color:#333}
+.qqbar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:26px auto 0;padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:14px;max-width:680px}
+.qqbar .qt{font-size:14px;color:#333}
+.qqbar .qt b{font-family:var(--serif)}
+.qqlink{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:10px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:.18s}
+.qqlink:hover{background:var(--accent-d);transform:translateY(-2px)}
+.qqlink svg{width:17px;height:17px}
+.qqnum{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:1px;color:var(--accent);user-select:all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="./icon-512.png" alt="WRISTAI" class="brand-ico">
+      <span>WRISTAI</span>
+    </div>
+    <span class="badge">Android APK v3.3 · WRISTAI 云端 AI · 正式签名</span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-icon" id="hg"></div>
+    <h1>你的私人 AI 对话助手</h1>
+    <p class="sub">云端内置 14B 外部旗舰 / 9B / 7B / 3B / 1.5B 多个模型，打开就能聊、不用密钥；支持联网查询天气、新闻等实时信息，支持上传图片 OCR 识别文字和 PDF / Word / Excel / PPT 文件解析；思考区实时显示联网、附件解析、模型调用全过程；对话记录和在线 API 配置均随账号云端同步，换设备登录就能用。注册即送 200 积分，每日签到 +500 积分，支持兑换码兑换积分与购买积分，不同模型、不同难度扣积分不同；也可切换到在线 API 模式连接 Claude / DeepSeek 等接口。v3.3 新增：实用 API 工具（快递物流/实时汇率/股票行情/微博知乎热榜/节假日调休/今日简报/翻译/IP归属/购物比价）、AI 回答时可自由滑动阅读、个人主页黑白统一风格、注销账号申请与封禁误封申诉。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="./wristai.apk" download="WRISTAI.apk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+        下载 Android APK
+      </a>
+      <a class="btn btn-ghost" href="./app.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+        立即体验网页版
+      </a>
+    </div>
+    <div class="notice">✅ 正式签名 · Android 7.0+ · 安装包约 3.1 MB · 多模型可切换 · 联网检索 · 积分制</div>
+    <div class="qqbar">
+      <span class="qt">💬 <b>用户交流反馈 QQ 群</b>　群号 <span class="qqnum" id="qqNum">1129293146</span></span>
+      <a class="qqlink" id="qqJoin" href="javascript:void(0)">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7 2 4 5.5 4 10c0 1.6.5 3 1.3 4.3L4 18l3.5-1.2C8.7 17.6 10.2 18 12 18s3.3-.4 4.5-1.2L20 18l-1.3-3.7C19.5 13 20 11.6 20 10c0-4.5-3-8-8-8z"/></svg>
+        加入 QQ 群
+      </a>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px">
+    <div class="keys" style="max-width:760px">
+      <h3>📦 关于 Android 安装包</h3>
+      <div class="row">
+        <div><label>版本信息</label><small>v3.3 · 包名 com.velvetine.wristai · 正式签名（非 debug）；APK 仅约 3.1 MB，模型运行在云端服务器，可在 App 内随时切换模型。</small></div>
+        <div><label>安装方法</label><small>下载 APK 到手机 → 点击安装 → 若提示「未知来源」，在设置中允许本来源安装即可。</small></div>
+      </div>
+      <small>打开后点顶栏「云端AI」→ 用邮箱注册（收验证码）→ 自动获赠 200 积分 → 每日签到再领 500 积分。每次对话按所选模型和难度扣积分：14B 外部旗舰 5/15/30、9B 旗舰 5/15/30、7B 均衡 3/10/20、3B 快速 2/6/12、1.5B 轻量 1/3/6（简单/普通/深入），生成失败不扣。登录状态长期有效；对话记录与在线 API 配置自动保存云端，换设备登录同一账号即恢复；左下角「个人中心」可查看积分、切换模型、签到、输入兑换码。</small>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h.01M7 14h6"/></svg></div><h3>仿 Claude 界面</h3><p>侧边栏会话管理、流式回复、Markdown 排版，熟悉的操作方式。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg></div><h3>双接口支持</h3><p>Anthropic Claude 原生接口，或任意 OpenAI 兼容接口，Base URL 与模型名均可自定义。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div><h3>图片与文件识别</h3><p>图片自动 OCR 识别中文/英文文字，支持 txt、md、PDF、Word、Excel、PPT 等文件提取文字，修复乱码问题；在线 API 模式支持多模态看图。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></div><h3>下载中心</h3><p>专门的小窗口列出 AI 生成的所有文件：代码块、单条回复、完整对话，一键下载。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.3L12 17l-5.5 2.9 1-6.3L3 8.9 9 8z"/></svg></div><h3>多套 API 配置</h3><p>可创建多套命名配置，保存不同接口与密钥，顶部一键来回切换，互不干扰。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 3a6 6 0 00-3.3 11c.7.5 1 1.2 1 2h5.6c0-.8.3-1.5 1-2A6 6 0 009.5 3zM8 20h6M9 17h4"/></svg></div><h3>思考过程可见</h3><p>每次回答前先用一句简短的话展示思考过程，可折叠展开，并随回复一起导出。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div><h3>账号与积分</h3><p>邮箱验证码注册登录，登录长期有效；注册送 200 积分，每日签到 +500，支持兑换码兑换积分、购买积分与积分明细，注册账号可从相册选择头像并显示在对话里，个人主页随时查看。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>多模型切换 + 全透明思考过程</h3><p>14B 外部旗舰 / 9B 旗舰 / 7B 均衡 / 3B 快速 / 1.5B 轻量随时切换，外部旗舰置于首位；思考区完整展示工具调用时间线：联网检索、附件解析、模型加载与耗时，等待不再空白。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a4 4 0 018 0v2M12 12v4"/></svg></div><h3>兑换码与更新提醒</h3><p>个人中心一键输入兑换码，积分立即到账；管理员发布新版本时，旧版打开会自动弹出更新提示。</p></div>
+    <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a7 7 0 017 7v6a7 7 0 01-14 0V9a7 7 0 017-7z"/><path d="M9 12h6"/></svg></div><h3>@Velvetine 手环产品生态</h3><p>由开发者 @Velvetine 打造：WRISTAI、WristBili（手环 B 站）、WristMap（手环地图）、WristBBS（手表社区）、WristBox（安装工具箱）。直接问 AI「有什么手环快应用推荐」即可了解，关于页也能一键查看。</p></div>
+  </section>
+
+  <section class="section">
+    <h2>三步开始使用</h2>
+    <div class="steps">
+      <div class="step"><h4>安装 / 打开</h4><p>安卓手机下载 APK 安装，或点击「立即体验网页版」，进入与 Claude 相似的对话界面。</p></div>
+      <div class="step"><h4>注册领积分</h4><p>点顶栏「云端AI」→ 输入邮箱获取验证码 → 设置密码注册，自动获赠 200 积分；每日签到再领 500。</p></div>
+      <div class="step"><h4>选择模型与难度</h4><p>点顶部模型名切换 14B 外部旗舰 / 9B / 7B / 3B / 1.5B，选择难度（如 9B：简单 5 / 普通 15 / 深入 30 积分）后发送问题，实时查看工具调用时间线、思考过程与回答。</p></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="keys">
+      <h3>去哪里申请 API 密钥？</h3>
+      <div class="row">
+        <div><label>Anthropic Claude</label><small>console.anthropic.com → API Keys，创建以 sk-ant- 开头的密钥。</small></div>
+        <div><label>OpenAI 兼容接口</label><small>如 OpenAI 官方或任意兼容中转服务，填入对应 Base URL、模型名与密钥。</small></div>
+      </div>
+      <small>没有密钥？直接用「云端 AI」即可，无需任何 API 密钥，注册送积分、每日签到领积分。</small>
+    </div>
+  </section>
+
+  <div class="disc">
+    <b>关于本应用：</b>「云端 AI」模式（WRISTAI）的模型运行在云端服务器，可在 App 内切换 14B 外部旗舰 / 9B / 7B / 3B / 1.5B 模型，按所选模型与难度消耗积分（9B 简单5/普通15/深入30，其他模型更低；注册赠 200，每日签到 +500），生成失败不扣积分；对话会自动联网检索实时天气、新闻等信息。「在线 API」模式下浏览器会直接向你填写的 API 地址发起请求，密钥可同步保存到你的云端账号服务端，换设备登录即可直接使用；请自行为接口费用负责。
+  </div>
+
+  <footer>WRISTAI · 云端对话助手　·　积分制 · 密钥本地存储　·　交流反馈 QQ 群：1129293146<br><a href="./agreement.html" style="color:#666;text-decoration:underline;text-underline-offset:2px">用户协议与免责声明</a></footer>
+</div>
+
+<script>
+(function(){
+  document.getElementById('hg').innerHTML='<img src="./icon-512.png" alt="WRISTAI" style="width:100%;height:100%;object-fit:contain;border-radius:22px">';
+  var qqJoin=document.getElementById('qqJoin');
+  if(qqJoin)qqJoin.addEventListener('click',function(){
+    var num='1129293146';
+    var link='https://qm.qq.com/qq.group/'+num;
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(num); }catch(e){}
+    window.prompt('QQ 群号：'+num+'（已尝试复制，可复制后到 QQ 搜索加入）',num);
+    window.open('mqq://im/chat?chat_type=group&uin='+num+'&version=1&src_type=web','_blank');
+    setTimeout(function(){window.open(link,'_blank')},400);
+  });
+})();
+</script>
+</body>
+</html>

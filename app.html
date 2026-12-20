@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="WRISTAI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>WRISTAI · AI 对话</title>
+<style>
+:root{
+  --bg:#ffffff; --sidebar-bg:#f5f5f5; --sidebar-border:#e6e6e6;
+  --text:#1a1a1a; --muted:#666; --accent:#1a1a1a; --accent-hover:#000000;
+  --bubble:#f4f4f4; --border:#e5e5e5; --hover:#ededed; --code-bg:#f7f7f7;
+  --shadow:0 8px 30px rgba(60,50,35,.10);
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-serif:Georgia,"Times New Roman","Songti SC",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:var(--font-sans);color:var(--text);background:var(--bg);font-size:15px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#d8d8d8;border-radius:9px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;height:100%;overflow:hidden}
+/* ---------- Sidebar ---------- */
+.sidebar{width:264px;flex:none;background:var(--sidebar-bg);border-right:1px solid var(--sidebar-border);display:flex;flex-direction:column;transition:transform .25s ease,width .25s ease,margin-left .25s ease;z-index:30;overflow:hidden}
+.sidebar.collapsed{width:0;min-width:0;margin-left:0;border:none}
+@media(max-width:760px){
+  .sidebar{position:fixed;top:0;bottom:0;left:0;width:264px;transform:translateX(0);box-shadow:var(--shadow)}
+  .sidebar.collapsed{width:264px;min-width:264px;transform:translateX(-105%)}
+}
+.sb-top{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 6px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--font-serif);font-size:21px;font-weight:600;letter-spacing:-.3px}
+.brand svg{width:26px;height:26px;color:var(--accent)}
+.brand .brand-ico{width:28px;height:28px;border-radius:7px;object-fit:cover}
+.icon-btn{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn svg{width:19px;height:19px}
+.sb-actions{padding:10px 12px 4px}
+.new-chat{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.new-chat:hover{background:#fafafa}
+.new-chat svg{width:18px;height:18px;color:var(--accent)}
+.search{margin-top:10px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:9px;color:var(--muted)}
+.search:focus-within{background:var(--hover)}
+.search svg{width:16px;height:16px;flex:none}
+.search input{border:none;outline:none;background:none;width:100%;font-size:13.5px;color:var(--text)}
+.chat-list{flex:1;overflow-y:auto;padding:8px 10px 16px}
+.group-label{font-size:11.5px;color:var(--muted);padding:12px 8px 6px;font-weight:600;letter-spacing:.3px}
+.chat-item{position:relative;display:flex;align-items:center;padding:9px 10px;border-radius:9px;cursor:pointer;color:#373737;font-size:13.5px;margin-bottom:2px}
+.chat-item:hover{background:var(--hover)}
+.chat-item.active{background:#e6e6e6;color:var(--text);font-weight:500}
+.chat-item .title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:22px;flex:1}
+.chat-item .del{opacity:0;position:absolute;right:6px;color:var(--muted);padding:3px;border-radius:5px}
+.chat-item:hover .del{opacity:1}
+.chat-item .del:hover{background:#dddddd;color:#b23b2e}
+.chat-item .del svg{width:15px;height:15px}
+.sb-bottom{padding:10px 12px;border-top:1px solid var(--sidebar-border)}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;cursor:pointer}
+.user-row:hover{background:var(--hover)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.user-row .u-name{font-size:13.5px;font-weight:500}
+.user-row .u-sub{font-size:11.5px;color:var(--muted)}
+.user-row .gear{margin-left:auto;color:var(--muted)}
+.user-row .gear svg{width:18px;height:18px}
+.sb-redeem{margin-top:6px;width:100%;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 8px;border-radius:8px;border:1px dashed #e0e0e0;background:#f8f8f8;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer}
+.sb-redeem:hover{background:#eee;border-color:var(--accent)}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.topbar{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid transparent}
+.topbar .hamb{display:none}
+.model-pick{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;min-width:0}
+.model-pick:hover{background:var(--hover)}
+.model-pick svg{width:14px;height:14px;color:var(--muted);flex:none}
+.topbar .spacer{flex:1}
+.topbar .tbtn{display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:9px;font-size:13px;color:var(--muted);white-space:nowrap}
+.topbar .tbtn:hover{background:var(--hover);color:var(--text)}
+.topbar .tbtn svg{width:17px;height:17px;flex:none}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#9a9a9a;display:inline-block;flex:none}
+.status-dot.on{background:#3fae6a}
+.profile-chip{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);background:#f0f0f0;padding:5px 10px;border-radius:20px;max-width:150px}
+.profile-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-chip:hover{background:#e8e8e8}
+.mode-chip{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:#fff;background:var(--accent);padding:6px 11px;border-radius:20px;white-space:nowrap;flex:none}
+.mode-chip:hover{filter:brightness(1.08)}
+.mode-chip svg{width:12px;height:12px;opacity:.85}
+.mode-chip.api{background:#6b7f6e}
+.mode-chip #modeIcon{font-size:13px}
+.mode-opt{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;cursor:pointer;transition:.15s}
+.mode-opt:hover{background:var(--hover)}
+.mode-opt.sel{border-color:var(--accent);background:#f8f8f8}
+.mo-ic{width:34px;height:34px;border-radius:9px;background:#f0f0f0;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.mo-txt{flex:1;min-width:0}
+.mo-txt h3{font-size:14.5px;margin:1px 0 5px;font-weight:600}
+.mo-txt p{font-size:12.3px;color:var(--muted);line-height:1.6;margin:0}
+.mo-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex:none;margin-top:2px;position:relative}
+.mode-opt.sel .mo-radio{border-color:var(--accent)}
+.mode-opt.sel .mo-radio:after{content:'';position:absolute;inset:3px;background:var(--accent);border-radius:50%}
+.local-status{background:#f7f7f7;border-radius:11px;padding:13px;margin:-4px 0 14px;font-size:12.5px}
+.ls-row{color:var(--muted);margin-bottom:8px}
+.ls-bar{height:6px;background:#e6e6e6;border-radius:4px;overflow:hidden;margin-bottom:10px}
+.ls-bar-in{height:100%;background:var(--accent);width:0%;transition:width .3s}
+.ls-btns{display:flex;gap:8px}
+
+.messages{flex:1;overflow-y:auto;padding:8px 0 24px;scroll-behavior:smooth}
+.msgs-inner{max-width:740px;margin:0 auto;padding:0 20px}
+/* welcome */
+.welcome{max-width:740px;margin:0 auto;padding:8vh 20px 0;text-align:center;animation:fade .4s ease}
+.welcome .wlogo{width:56px;height:56px;color:var(--accent);margin:0 auto 18px}
+.welcome .wlogo img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.welcome h1{font-family:var(--font-serif);font-size:34px;font-weight:500;margin:0 0 8px}
+.welcome p{color:var(--muted);font-size:15px;margin:0 0 34px}
+.suggest{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.suggest button{border:1px solid var(--border);border-radius:12px;padding:15px 16px;font-size:13.5px;color:#373737;background:#fff;line-height:1.45}
+.suggest button:hover{background:var(--sidebar-bg);border-color:#d6d6d6}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.msg{display:flex;gap:14px;margin:24px 0;animation:fade .25s ease}
+.msg .m-avatar{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.msg.claude .m-avatar{color:var(--accent);background:#f0f0f0}
+.msg.claude .m-avatar svg{width:22px;height:22px}
+.msg.claude .m-avatar img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.msg .m-body{flex:1;min-width:0}
+.msg .m-name{font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.msg.user{flex-direction:row-reverse;align-items:flex-start;justify-content:flex-start;gap:10px}
+.msg.user .m-body{flex:0 1 auto;min-width:0;max-width:calc(82% - 40px)}
+.msg.user .bubble{background:var(--bubble);border-radius:14px 14px 4px 14px;padding:11px 15px;white-space:pre-wrap;word-break:break-word;line-height:1.6;text-align:left}
+.msg.user .u-av{margin:2px 0 0 0;background:#6b7f6e;color:#fff;font-size:12.5px;font-weight:600;overflow:hidden;padding:0;align-self:flex-start}
+.msg.user .u-av img{width:100%;height:100%;object-fit:cover;display:block;border-radius:8px}
+.msg-img{max-width:100%;max-height:300px;border-radius:10px;display:block;margin:2px 0 8px;cursor:zoom-in}
+/* AI 回复里的图片卡片 */
+.md-img-wrap{margin:12px 0;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#fafafa;max-width:100%}
+.md-img-wrap .md-img{max-width:100%;max-height:340px;display:block;cursor:zoom-in;background:#f0f0f0}
+.md-img-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:11.5px;color:var(--muted);background:#f6f6f6;border-top:1px solid var(--border)}
+.md-img-bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-img-bar button{border:1px solid var(--border);background:#fff;color:#444;border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;flex:none}
+.md-img-bar button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lightbox img{cursor:zoom-out}
+/* thinking process (reasoning / deep think) */
+.think-box{margin:0 0 12px;border:1px solid var(--border);border-radius:11px;background:#fafafa;overflow:hidden}
+.think-head{display:flex;align-items:center;gap:8px;padding:9px 13px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none;list-style:none}
+.think-head::-webkit-details-marker{display:none}
+.think-head:hover{background:#f5f5f5}
+.think-head .ti{color:var(--accent);display:flex;align-items:center}
+.think-head .ti svg{width:15px;height:15px}
+.think-head .tt{flex:1;font-weight:600}
+.think-head .tg{font-size:11.5px;opacity:.7;transition:transform .2s}
+.think-box.open .think-head .tg{transform:rotate(90deg)}
+.think-box.thinking .think-head .tt{color:var(--accent)}
+.think-body{display:none;padding:2px 13px 13px 36px;font-size:12.8px;line-height:1.75;color:#666;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;border-top:1px solid #f0f0f0}
+.think-box.open .think-body{display:block}
+.think-body .cursor{width:6px;height:13px}
+.think-steps{display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+.think-step{display:flex;align-items:flex-start;gap:7px;line-height:1.55}
+.think-step .step-ic{width:16px;flex:none;text-align:center;color:#1a1a1a;font-size:12px}
+.think-step .step-tx{flex:1;min-width:0;word-break:break-word}
+.think-step.wait .step-ic{animation:stepPulse 1.1s ease-in-out infinite}
+.think-step.done .step-ic{color:#4a8f63}
+@keyframes stepPulse{0%,100%{opacity:.35}50%{opacity:1}}
+.think-text{border-top:1px dashed #e6e6e6;margin-top:5px;padding-top:6px}
+.md{line-height:1.72;word-break:break-word}
+.md p{margin:0 0 12px}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--font-serif);font-weight:600;line-height:1.3;margin:20px 0 10px}
+.md h1{font-size:26px}.md h2{font-size:22px}.md h3{font-size:18px}.md h4{font-size:16px}
+.md ul,.md ol{margin:0 0 12px;padding-left:24px}
+.md li{margin:3px 0}
+.md blockquote{border-left:3px solid var(--accent);margin:0 0 12px;padding:2px 0 2px 14px;color:var(--muted)}
+.md hr{border:none;border-top:1px solid var(--border);margin:20px 0}
+.md a{color:var(--accent);text-decoration:underline}
+.md code.inline{background:#f2f2f2;border-radius:5px;padding:2px 6px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code-wrap{border:1px solid var(--border);border-radius:11px;overflow:hidden;margin:14px 0;background:#fff}
+.code-head{display:flex;align-items:center;background:#f6f6f6;padding:7px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.code-head .lang{text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.code-actions{margin-left:auto;display:flex;gap:6px}
+.code-actions button{font-size:11.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--border);background:#fff;color:#444}
+.code-actions button:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.code-wrap pre{margin:0;padding:14px 16px;overflow:auto;background:#fff;font-size:13px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.table-wrap{overflow:auto;margin:12px 0}
+.md table{border-collapse:collapse;width:100%;font-size:13.5px}
+.md th,.md td{border:1px solid var(--border);padding:8px 11px;text-align:left}
+.md th{background:#f6f6f6;font-weight:600}
+.msg-actions{display:flex;gap:4px;margin-top:8px;opacity:.6;transition:opacity .2s;flex-wrap:wrap}
+.msg:hover .msg-actions{opacity:1}
+.msg-actions button{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);padding:5px 8px;border-radius:7px}
+.msg-actions button:hover{background:var(--hover);color:var(--text)}
+.msg-actions svg{width:14px;height:14px}
+.export-menu{position:fixed;z-index:120;background:#fff;border:1px solid var(--border);border-radius:11px;box-shadow:var(--shadow);padding:5px;min-width:150px;display:none}
+.export-menu.show{display:block}
+.export-menu button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;font-size:13px;color:var(--text);border-radius:7px}
+.export-menu button:hover{background:var(--hover)}
+.export-menu .em-ic{width:20px;text-align:center;color:var(--accent);font-weight:700;font-size:11px}
+.cursor{display:inline-block;width:8px;height:16px;background:var(--accent);vertical-align:-2px;animation:blink 1s step-end infinite;margin-left:2px;border-radius:1px}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- Composer ---------- */
+.composer-wrap{flex:none;padding:0 20px 18px;background:linear-gradient(to top,var(--bg) 62%,transparent)}
+.composer{max-width:740px;margin:0 auto;border:1px solid var(--border);border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:10px 12px 10px}
+.attach-preview{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.attach-preview:empty{display:none}
+.thumb{position:relative;width:60px;height:60px;border-radius:9px;overflow:hidden;border:1px solid var(--border);background:#f5f5f5}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:18px;height:18px;line-height:16px;text-align:center;font-size:13px;padding:0}
+.file-chip{position:relative;display:inline-flex;align-items:center;max-width:180px;height:60px;padding:6px 22px 6px 9px;border-radius:9px;border:1px solid var(--border);background:#fafafa;font-size:11.5px;color:var(--text);line-height:1.35;overflow:hidden}
+.file-chip .fn{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+.file-chip .rm{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:17px;height:17px;line-height:15px;text-align:center;font-size:12px;padding:0}
+.msg-files{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.msg-file{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:#fafafa;font-size:11.5px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-item{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--border);border-radius:12px;padding:12px 13px;margin-bottom:9px;cursor:pointer;transition:.15s}
+.model-item:hover{border-color:#cccccc;background:#fcfcfc}
+.model-item.active{border-color:var(--accent);background:#fafafa;box-shadow:0 0 0 2px rgba(201,100,66,.1)}
+.model-item .mi-info{flex:1;min-width:0}
+.model-item .mi-name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.model-item .mi-model{font-size:11px;color:var(--muted);font-weight:500}
+.model-item .mi-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+.model-item .mi-cost{font-size:11.5px;color:var(--accent);margin-top:5px;font-weight:600}
+.mi-tag{font-size:10.5px;padding:1px 6px;border-radius:8px;background:#f0f0f0;color:var(--accent);font-weight:600}
+.mi-radio{width:18px;height:18px;border-radius:50%;border:2px solid #c8c8c8;flex:none;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.model-item.active .mi-radio{border-color:var(--accent)}
+.model-item.active .mi-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.composer textarea{width:100%;border:none;outline:none;resize:none;background:none;font-size:15px;line-height:1.55;max-height:180px;padding:4px 4px 6px;color:var(--text)}
+.composer textarea::placeholder{color:#999}
+.comp-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.comp-row .cb{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.comp-row .cb:hover{background:var(--hover)}
+.comp-row .cb svg{width:19px;height:19px}
+.comp-row .model-tag{font-size:12.5px;color:var(--muted);padding:5px 9px;border-radius:7px}
+.comp-row .model-tag:hover{background:var(--hover)}
+.comp-row .spacer{flex:1}
+.send{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s;flex:none}
+.send:hover{background:var(--accent-hover)}
+.send:disabled{background:#d8d8d8;cursor:default}
+.send svg{width:19px;height:19px}
+.disclaimer{max-width:740px;margin:8px auto 0;text-align:center;font-size:11.5px;color:#999}
+
+/* overlay for mobile */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25;display:none}
+.overlay.show{display:block}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(30,28,24,.45);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:fade .2s ease}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 12px;gap:10px}
+.modal-head h2{font-family:var(--font-serif);font-size:22px;margin:0;font-weight:600}
+.modal-head .mh-sub{font-size:12.5px;color:var(--muted);font-weight:400;margin-left:8px}
+.modal-body{padding:4px 22px 22px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#373737}
+.field .hint{font-weight:400;color:var(--muted);font-size:12px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:14px;outline:none;background:#fff;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,100,66,.12)}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.seg{display:flex;gap:4px;background:#f4f4f4;padding:4px;border-radius:10px}
+.seg button{flex:1;padding:9px 6px;border-radius:7px;font-size:13px;color:var(--muted);font-weight:500}
+.seg button.active{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.pwd-wrap{position:relative}
+.pwd-wrap input{padding-right:52px}
+.pwd-wrap .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);padding:6px}
+.notice{background:#f0f0f0;border:1px solid #e8e8e8;border-radius:10px;padding:11px 13px;font-size:12.5px;color:#333333;line-height:1.55;margin-bottom:18px}
+.modal-foot{display:flex;align-items:center;gap:10px;padding-top:4px;flex-wrap:wrap}
+.btn{padding:10px 16px;border-radius:9px;font-size:13.5px;font-weight:600}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{border:1px solid var(--border);background:#fff;color:#444}
+.btn-ghost:hover{background:var(--hover)}
+.btn-sm{padding:7px 12px;font-size:12.5px}
+.btn-danger{color:#b23b2e}
+.test-result{font-size:12.5px;color:var(--muted);flex:1;min-width:100px}
+
+/* profile list */
+.profile-list{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.profile-item{display:flex;align-items:center;gap:11px;border:1px solid var(--border);border-radius:12px;padding:12px 13px;cursor:pointer;transition:.15s}
+.profile-item:hover{border-color:#cccccc;background:#fcfcfc}
+.profile-item.active{border-color:var(--accent);background:#fafafa;box-shadow:0 0 0 2px rgba(201,100,66,.1)}
+.pi-radio{width:18px;height:18px;border-radius:50%;border:2px solid #c8c8c8;flex:none;display:flex;align-items:center;justify-content:center}
+.profile-item.active .pi-radio{border-color:var(--accent)}
+.profile-item.active .pi-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.pi-info{flex:1;min-width:0}
+.pi-name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:7px}
+.pi-badge{font-size:10.5px;color:var(--accent);background:#f0f0f0;padding:2px 7px;border-radius:10px;font-weight:600}
+.pi-meta{font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi-acts{display:flex;gap:4px;flex:none}
+.pi-acts button{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.pi-acts button:hover{background:var(--hover);color:var(--text)}
+.pi-acts button.danger:hover{background:#f5f5f5;color:#b23b2e}
+.pi-acts svg{width:16px;height:16px}
+.empty-profiles{text-align:center;color:var(--muted);font-size:13px;padding:18px 0}
+
+/* downloads */
+.dl-group-label{font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 8px;letter-spacing:.3px}
+.dl-item{display:flex;align-items:center;gap:11px;border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:8px}
+.dl-ic{width:38px;height:38px;border-radius:9px;background:#f0f0f0;color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
+.dl-ic svg{width:19px;height:19px}
+.dl-info{flex:1;min-width:0}
+.dl-name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.dl-btn{padding:7px 13px;border-radius:8px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:600;flex:none}
+.dl-btn:hover{background:var(--accent-hover)}
+.dl-empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 0}
+
+/* image lightbox */
+.lightbox{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:24px}
+.lightbox.show{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;z-index:120;opacity:0;pointer-events:none;transition:.28s;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#a8362b}
+
+.install-banner{position:fixed;top:0;left:0;right:0;background:var(--accent);color:#fff;display:none;align-items:center;gap:10px;padding:9px 14px;font-size:13px;z-index:50}
+.install-banner.show{display:flex}
+.install-banner .x{margin-left:auto;padding:4px 8px;font-size:18px;opacity:.85}
+.install-banner .go{background:#fff;color:var(--accent);padding:5px 12px;border-radius:7px;font-weight:600;font-size:12.5px}
+.install-banner.show ~ .app{padding-top:44px}
+
+@media(max-width:760px){
+  .sidebar{position:fixed;top:0;bottom:0;left:0;box-shadow:var(--shadow)}
+  .topbar .hamb{display:flex}
+  .topbar{padding:0 8px;gap:4px}
+  .topbar .tbtn .lbl{display:none}
+  .topbar .tbtn{padding:6px 5px}
+  .topbar .model-pick{padding:5px 5px;font-size:13px;flex:none;white-space:nowrap}
+  .topbar .mode-chip{padding:5px 8px;font-size:11.5px}
+  .topbar .pts-chip{padding:4px 7px;font-size:11.5px}
+  .topbar .status-dot{display:none}
+  .profile-chip{max-width:96px}
+  .suggest{grid-template-columns:1fr}
+  .welcome h1{font-size:28px}
+  .msg-actions{opacity:1}
+  .composer-wrap{padding:0 10px 10px}
+  .msgs-inner,.welcome{padding-left:14px;padding-right:14px}
+  .modal{padding:10px}
+  .modal-card{max-height:92vh}
+}
+
+/* ---------- 云端 AI（积分） ---------- */
+.pts-chip{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--accent);background:#f0f0f0;padding:6px 11px;border-radius:20px;white-space:nowrap;flex:none}
+.pts-chip:hover{background:#e8e8e8}
+.cloud-panel{background:#f7f7f7;border-radius:11px;padding:13px;margin:-4px 0 14px;font-size:12.5px}
+.cloud-tabs{display:flex;gap:4px;background:#ededed;padding:3px;border-radius:9px;margin-bottom:12px}
+.cloud-tabs button{flex:1;padding:7px;border-radius:7px;font-size:12.5px;color:var(--muted);font-weight:600}
+.cloud-tabs button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.cf{margin-bottom:10px}
+.cf label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.cf input{width:100%;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13.5px;background:#fff;outline:none;color:var(--text)}
+.cf input:focus{border-color:var(--accent)}
+.cf .row{display:flex;gap:6px}
+.cf .row input{flex:1;min-width:0}
+.cf .row button{padding:0 11px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);background:#f8f8f8;font-size:12px;white-space:nowrap}
+.cf .row button:disabled{opacity:.55}
+.cloud-btn{width:100%;padding:10px;border-radius:9px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:600}
+.cloud-btn:hover{background:var(--accent-hover)}
+.cloud-btn:disabled{opacity:.6}
+.cloud-msg{font-size:12px;color:#b23b2e;min-height:16px;margin-top:6px}
+.cloud-user{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cloud-avatar{width:34px;height:34px;border-radius:9px;background:#f0f0f0;color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
+.cloud-user .cu-email{font-size:13px;font-weight:600;word-break:break-all}
+.cloud-user .cu-pts{font-size:12px;color:var(--accent);font-weight:700;margin-top:1px}
+.cloud-actions{display:flex;gap:8px;margin-bottom:12px}
+.cloud-actions button{flex:1;padding:8px;border-radius:8px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:#fff}
+.cloud-actions .checkin{background:var(--accent);border-color:var(--accent);color:#fff}
+.cloud-actions .checkin:disabled{background:#d8d8d8;border-color:#d8d8d8;cursor:default;color:#fff}
+.cloud-level-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.cloud-level{display:flex;gap:6px}
+.cloud-level button{flex:1;padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.cloud-level button b{display:block;font-size:12.5px;color:var(--text)}
+.cloud-level button.on{border-color:var(--accent);background:#fafafa;color:var(--accent);font-weight:600}
+.cloud-level button.on b{color:var(--accent)}
+.cloud-hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+
+/* ---------- 个人中心 / 账号 ---------- */
+.acc-txt{min-width:0;flex:1}
+.acc-txt .u-name,.acc-txt .u-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-panel{padding:0;margin:0;background:#f7f7f7;border-radius:12px}
+#cloudAuthView{padding:14px}
+#cloudUserView{padding:14px}
+.acc-hero{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.acc-avatar{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#f0f0f0,#e8e8e8);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;overflow:hidden;cursor:pointer;padding:0}
+.acc-avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:14px}
+.acc-avatar:hover{filter:brightness(.96)}
+.av-pick{margin-top:5px;padding:4px 10px;border-radius:7px;border:1px solid var(--border);background:#fff;font-size:11.5px;color:var(--accent);font-weight:600;cursor:pointer}
+.av-pick:hover{background:#fafafa;border-color:var(--accent)}
+.acc-pts{font-size:26px;font-weight:700;font-family:Georgia,serif;color:var(--accent);line-height:1.2}
+.acc-pts small{font-size:12px;color:var(--muted);font-weight:500;font-family:inherit;margin-left:2px}
+.acc-links{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.acc-links button,.acc-links a{display:block;text-align:center;padding:9px;border-radius:9px;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--border);cursor:pointer}
+.acc-links a{color:var(--accent);border-color:var(--accent)}
+.acc-logout{width:100%;margin-top:8px;padding:8px;border-radius:9px;font-size:12px;color:var(--muted);background:transparent;border:1px dashed var(--border);cursor:pointer}
+.mode-acc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:11px 12px}
+.mode-acc-txt{font-size:12px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mode-acc button{flex:none;padding:6px 12px;border-radius:8px;background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer}
+
+.redeem-box{display:flex;gap:6px;margin:10px 0 2px}
+.redeem-box input{flex:1;min-width:0;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12.5px;background:#fff;outline:none;color:var(--text);text-transform:uppercase}
+.redeem-box input:focus{border-color:var(--accent)}
+.redeem-box button{padding:0 12px;border-radius:8px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap}
+.redeem-box button:disabled{opacity:.55}
+.acc-ver{text-align:center;font-size:11px;color:var(--muted);margin-top:8px}
+.acc-agree{display:block;text-align:center;font-size:11.5px;color:var(--muted);margin-top:9px;text-decoration:underline;text-underline-offset:2px}
+.acc-qq{display:block;text-align:center;font-size:11.5px;color:var(--muted);margin-top:7px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.dev-eco{margin:14px 0 4px;border:1px solid var(--border);border-radius:10px;padding:11px 12px;background:#fafafa}
+.dev-eco h4{margin:0 0 8px;font-size:12.5px;color:var(--accent);display:flex;align-items:center;gap:6px}
+.dev-eco .dev-by{font-size:11.5px;color:var(--muted);margin-bottom:9px}
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.eco-item{display:flex;flex-direction:column;gap:2px;padding:8px 9px;border:1px solid var(--border);border-radius:8px;background:#fff;text-decoration:none}
+.eco-item b{font-size:12px;color:var(--text)}
+.eco-item span{font-size:10.5px;color:var(--muted);line-height:1.4}
+.eco-item.cur{border-color:var(--accent);background:#fafafa}
+.upd-note{font-size:13.5px;color:var(--text);line-height:1.7;white-space:pre-wrap;background:#fafafa;border:1px solid var(--border);border-radius:10px;padding:12px;margin:4px 0 14px}
+.upd-link{display:flex;align-items:center;justify-content:center;flex:1;padding:10px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;text-decoration:none;border:1px solid var(--accent)}
+.upd-later{flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);font-weight:600;font-size:13px}
+@media(max-width:760px){.pts-chip{padding:5px 9px;font-size:12px}}
+/* ---------- 封禁卡片 / 注销账号 / 个人主页（内嵌） ---------- */
+.messages{scroll-behavior:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.ban-card{background:#17120f;color:#f2ece8;border:1px solid #35271f;border-radius:16px;padding:18px 18px 16px;max-width:430px;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.ban-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ban-ic{width:38px;height:38px;flex:none;color:#ff7a68}
+.ban-title{font-size:19px;font-weight:700;color:#fff;line-height:1.3}
+.ban-desc{font-size:13.5px;line-height:1.7;color:#c9bfb8;margin:4px 0}
+.ban-reason{font-size:12.5px;color:#ffb0a3;background:#241813;border:1px solid #3a261d;border-radius:9px;padding:8px 10px;margin:8px 0}
+.ban-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ban-btn{padding:9px 18px;border-radius:10px;border:1px solid #5d4c43;background:transparent;color:#e9e0da;font-size:13px;font-weight:600;cursor:pointer}
+.ban-btn:hover{background:#241b16;border-color:#8a6f61}
+.ban-btn.primary{background:#ff7a68;border-color:#ff7a68;color:#1a1210}
+.ban-pending{font-size:12px;color:#ffb0a3;margin-top:10px}
+.acc-ban-banner{background:#17120f;color:#f2ece8;border:1px solid #35271f;border-radius:12px;padding:14px;margin-bottom:12px}
+.acc-ban-banner .abt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#fff;margin-bottom:6px}
+.acc-ban-banner .abt svg{width:20px;height:20px;color:#ff7a68;flex:none}
+.acc-ban-banner .abd{font-size:12.5px;color:#c9bfb8;line-height:1.6}
+.acc-ban-banner .abr{font-size:12px;color:#ffb0a3;margin-top:6px}
+.acc-ban-banner button{margin-top:10px;padding:7px 14px;border-radius:8px;border:1px solid #5d4c43;background:transparent;color:#e9e0da;font-size:12px;font-weight:600;cursor:pointer}
+.acc-danger{margin-top:14px;border:1px solid var(--border);border-radius:11px;padding:11px;background:#fafafa}
+.acc-danger-t{font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:4px}
+.acc-danger-d{font-size:11.5px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.acc-danger-btn{padding:7px 14px;border-radius:8px;border:1px solid #d9b0a8;background:#fff;color:#b23b2e;font-size:12px;font-weight:600;cursor:pointer}
+.acc-danger-btn:disabled{opacity:.55;cursor:default}
+.acc-danger-note{font-size:11.5px;color:#b23b2e;margin-top:7px;line-height:1.55}
+.ban-tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:6px;background:#fbe9e7;color:#b23b2e;margin-left:5px;vertical-align:middle}
+.modal-card.home-card{max-width:660px;padding:0;overflow:hidden}
+.home-frame{width:100%;height:74vh;border:0;display:block;background:#fff}
+.acc-modal-{max-width:460px}
+@media(max-width:600px){.home-frame{height:78vh}.ban-card{max-width:100%}}
+</style>
+</head>
+<body>
+
+<div class="install-banner" id="installBanner">
+  <span>📲 安装到桌面，像 App 一样使用</span>
+  <button class="go" id="installGo">安装</button>
+  <button class="x" id="installX">×</button>
+</div>
+
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="brand">
+        <img src="./icon-512.png?v=10" alt="WRISTAI" class="brand-ico">
+        <span>WRISTAI</span>
+      </div>
+      <button class="icon-btn" id="collapseBtn" title="收起侧边栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
+    <div class="sb-actions">
+      <button class="new-chat" id="newChatBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        新建对话
+      </button>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="searchInput" placeholder="搜索对话">
+      </div>
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sb-bottom">
+      <div class="user-row" id="accountBtn" title="个人中心：我的积分 / 签到 / 账号">
+        <div class="avatar" id="sbAvatar">我</div>
+        <div class="acc-txt">
+          <div class="u-name" id="sbAccName">注册 / 登录</div>
+          <div class="u-sub" id="sbAccSub">云端 AI · 注册送 200 积分</div>
+        </div>
+        <span class="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+      </div>
+      <button class="sb-redeem" id="sbRedeem" style="display:none" title="输入兑换码，积分立即到账">🎟 兑换码兑换积分</button>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn hamb" id="hambBtn" title="菜单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <button class="mode-chip" id="modeBtn" title="切换 AI 模式">
+        <span id="modeIcon">✦</span><span id="modeName">云端AI</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button class="model-pick" id="modelBtnTop" title="切换 API 配置">
+        <span id="topModelName">WRISTAI</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button class="profile-chip" id="profileChip" title="当前 API 配置"><span id="topProfileName">默认配置</span></button>
+      <button class="pts-chip" id="ptsChip" title="云端积分（点击查看/签到）" style="display:none">◈ <span id="ptsChipNum">0</span> 分</button>
+      <div class="spacer"></div>
+      <button class="tbtn" id="downloadsBtn" title="下载中心">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+        <span class="lbl">文件</span>
+      </button>
+      <button class="tbtn" id="exportChatBtn" title="导出当前对话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-8"/><path d="M12 13l7-7M15 3h6v6"/></svg>
+        <span class="lbl">导出</span>
+      </button>
+      <span class="status-dot" id="statusDot" title="API 状态"></span>
+    </div>
+
+    <div class="messages" id="messages"><div class="msgs-inner" id="msgsInner"></div></div>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <div class="attach-preview" id="attachPreview"></div>
+        <textarea id="input" rows="1" placeholder="给 WRISTAI 发送消息…"></textarea>
+        <div class="comp-row">
+          <button class="cb" id="attachBtn" title="附加图片或文本文件">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <input type="file" id="fileInput" hidden multiple accept="image/*,.txt,.md,.markdown,.json,.csv,.tsv,.log,.py,.js,.ts,.html,.htm,.css,.xml,.yaml,.yml,.pdf,.docx,.xlsx,.pptx,.doc,.xls,.ppt">
+          <button class="model-tag" id="modelBtnComposer">✦ <span id="compModelName">WRISTAI</span></button>
+          <div class="spacer"></div>
+          <button class="send" id="sendBtn" title="发送">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Settings modal: profile list + edit -->
+<div class="modal" id="modeModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>AI 模式<span class="mh-sub">云端 AI（积分）或在线 API</span></h2>
+      <button class="icon-btn" id="closeModeModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="mode-opt" id="optCloud">
+        <div class="mo-ic">✦</div>
+        <div class="mo-txt"><h3>云端 AI（积分制）</h3><p>模型运行在云端服务器，不占手机存储。注册送 200 积分，每日签到 +500 积分，按回答难度扣积分。</p></div>
+        <div class="mo-radio" id="radioCloud"></div>
+      </div>
+      <div class="cloud-panel mode-acc" id="modeAccBar">
+        <div class="mode-acc-txt" id="modeAccText">尚未登录云端 AI 账号</div>
+        <button id="modeAccBtn">个人中心</button>
+      </div>
+      <div class="mode-opt" id="optApi">
+        <div class="mo-ic">☁</div>
+        <div class="mo-txt"><h3>在线 API</h3><p>用你自己的 API 密钥连接 Claude / DeepSeek / OpenAI 等接口，能力强、需联网。可在下方配置多套。</p></div>
+        <div class="mo-radio" id="radioApi"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Account modal: 个人中心（积分 / 签到 / 难度 / 账号） -->
+<div class="modal" id="accountModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="accTitle">个人中心<span class="mh-sub" id="accSub">注册 / 登录云端 AI 账号</span></h2>
+      <button class="icon-btn" id="closeAccountModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="cloud-panel acc-panel" id="accountPanel">
+        <!-- 未登录：注册 / 登录 -->
+        <div id="cloudAuthView">
+          <div class="cloud-tabs">
+            <button id="ctabRegister" class="on">注册</button>
+            <button id="ctabLogin">登录</button>
+          </div>
+          <div class="cf"><label>邮箱</label><input id="cEmail" type="email" placeholder="用于接收验证码的邮箱（注册后即账号）" spellcheck="false" autocomplete="email"></div>
+          <div class="cf" id="cCodeRow"><label>邮箱验证码</label>
+            <div class="row"><input id="cCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code"><button id="cSendCode">发送验证码</button></div>
+          </div>
+          <div class="cf"><label>密码</label><input id="cPwd" type="password" placeholder="至少 6 位" autocomplete="new-password"></div>
+          <button class="cloud-btn" id="cSubmit">注册并登录</button>
+          <div class="cloud-msg" id="cMsg"></div>
+          <div class="cloud-hint">验证码由 p13245@qq.com 发送到你的邮箱，10 分钟内有效。每个邮箱是独立账号，登录状态长期有效、不会过期。</div>
+        </div>
+        <!-- 已登录：积分 / 签到 / 难度 -->
+        <div id="cloudUserView" style="display:none">
+          <div class="acc-ban-banner" id="accBanBanner" style="display:none">
+            <div class="abt"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="24" cy="24" r="18"/><path d="M11.5 11.5l25 25"/></svg>你的账号已被封禁</div>
+            <div class="abd">由于违反我们的服务条款，你的 WRISTAI 账号已被封禁。如果你认为这是一个错误，可以提交反馈，管理员审核后会解封。</div>
+            <div class="abr" id="accBanReason"></div>
+            <button id="accAppealBtn">反馈误封</button>
+            <div class="ban-pending" id="accAppealNote" style="display:none"></div>
+          </div>
+          <div class="acc-hero">
+            <div class="acc-avatar" id="accAvatar" title="点击从相册选择头像">◈</div>
+            <div style="flex:1;min-width:0">
+              <div class="cu-email" id="cuEmail">—</div>
+              <div class="acc-pts"><span id="cuPts">0</span><small>积分</small></div>
+              <button class="av-pick" id="avPick">📷 从相册选头像</button>
+            </div>
+          </div>
+          <input type="file" id="avatarInput" accept="image/*" style="display:none">
+          <div class="cloud-actions">
+            <button class="checkin" id="cCheckin">每日签到 +500</button>
+          </div>
+          <div class="cloud-actions">
+            <button id="cBuy">购买积分</button>
+            <button id="cHome">个人主页</button>
+          </div>
+          <div class="cloud-level-label" style="margin:10px 0 0">🎟 兑换码兑换积分</div>
+          <div class="redeem-box">
+            <input id="cRedeemInput" placeholder="输入兑换码 WA-XXXX-XXXX" autocomplete="off" spellcheck="false">
+            <button id="cRedeemBtn">兑换</button>
+          </div>
+          <div class="cloud-hint" id="cRedeemMsg" style="margin-top:4px"></div>
+          <button class="cloud-btn" id="cModelBtn" style="margin-bottom:10px;background:#fff;color:var(--accent);border:1px solid var(--accent)">✦ 切换云端模型：<span id="cModelName">9B 旗舰</span></button>
+          <div class="cloud-level-label">回答难度（<span id="cModelLabel">9B 旗舰</span> · 不同模型消耗积分不同）</div>
+          <div class="cloud-level" id="cLevels">
+            <button data-level="easy"><b>简单</b>5 积分</button>
+            <button data-level="normal" class="on"><b>普通</b>15 积分</button>
+            <button data-level="hard"><b>深入</b>30 积分</button>
+          </div>
+          <div class="cloud-hint" id="cLevelHint">每次发送成功后按所选难度扣积分；每天可签到一次领取 500 积分。每个邮箱账号的积分、签到、对话记录互相独立。</div>
+          <div class="acc-links">
+            <a id="accAdminLink" target="_blank" rel="noopener" style="display:none">🛠 用户管理后台（调整各位用户积分）</a>
+            <button id="accApiCfg">☁ 在线 API 配置管理（可切换多套密钥）</button>
+          </div>
+          <div class="dev-eco">
+            <h4>⌚ @Velvetine 的手环产品矩阵</h4>
+            <div class="dev-by">以下应用均由开发者 <b>@Velvetine</b> 打造，直接问 AI「有什么手环快应用推荐」即可了解。</div>
+            <div class="eco-grid">
+              <a class="eco-item cur" href="#" onclick="return false"><b>WRISTAI</b><span>云端 AI 助手 · 联网/识图/多模型</span></a>
+              <a class="eco-item" href="https://github.com/Velvetine13245/WristBili" target="_blank" rel="noopener"><b>WristBili</b><span>手环 B 站 · 视频/弹幕/投币</span></a>
+              <a class="eco-item" href="https://github.com/Velvetine13245/WristMap" target="_blank" rel="noopener"><b>WristMap</b><span>手环地图 · 位置与导航</span></a>
+              <a class="eco-item" href="#" onclick="return false"><b>WristBBS</b><span>手表社区 · 表盘/快应用资源</span></a>
+              <a class="eco-item" href="https://github.com/Velvetine13245/WristBox" target="_blank" rel="noopener"><b>WristBox</b><span>安装工具箱 · RPK/表盘安装</span></a>
+              <a class="eco-item" href="#" onclick="return false"><b>更多资源</b><span>问 AI 获取最新下载地址</span></a>
+            </div>
+          </div>
+          <div class="acc-ver" id="accVer">WRISTAI · 开发者 @Velvetine · v2.9</div>
+          <a class="acc-agree" href="./agreement.html?review=1">用户协议与免责声明</a>
+          <div class="acc-qq" id="accQQ" title="点击复制群号并加入">💬 用户交流反馈 QQ 群：1129293146（点击加入）</div>
+          <div class="acc-danger">
+            <div class="acc-danger-t">注销账号</div>
+            <div class="acc-danger-d">提交后由管理员在 3~5 个工作日内审核。审核通过后，该账号及云端对话、积分等数据将被清除且无法恢复。</div>
+            <button class="acc-danger-btn" id="cDeleteAccount">申请注销账号</button>
+            <div class="acc-danger-note" id="cDeleteNote" style="display:none"></div>
+          </div>
+          <button class="acc-logout" id="cLogout">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Update modal: 发现新版本 -->
+<div class="modal" id="updateModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>发现新版本 <span class="mh-sub" id="updVer">v2.9</span></h2>
+      <button class="icon-btn" id="closeUpdateModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="upd-note" id="updNote"></div>
+      <div class="cloud-actions" style="margin-bottom:6px">
+        <a class="upd-link" id="updLink" target="_blank" rel="noopener" href="#">立即下载更新</a>
+        <button class="upd-later" id="updLater">稍后提醒</button>
+      </div>
+      <div class="cloud-hint" id="updTime"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>API 配置<span class="mh-sub" id="settingsSub">可创建多套，随时切换</span></h2>
+      <button class="icon-btn" id="closeSettings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- List view -->
+      <div id="profileListView">
+        <div class="notice">🔒 每个配置独立保存接口地址、密钥与模型，密钥只存在本机。点击配置即可切换，右上角可编辑或删除。</div>
+        <div class="profile-list" id="profileList"></div>
+        <button class="btn btn-primary" id="newProfileBtn" style="width:100%">＋ 新建配置</button>
+      </div>
+      <!-- Edit view -->
+      <div id="profileEditView" style="display:none">
+        <div class="field">
+          <label>配置名称 <span class="hint">（给这套配置起个名字，便于切换）</span></label>
+          <input id="profileNameInput" spellcheck="false" placeholder="例如：我的 Claude / DeepSeek 中转">
+        </div>
+        <div class="field">
+          <label>接口类型</label>
+          <div class="seg" id="providerSeg">
+            <button data-provider="anthropic">Anthropic Claude</button>
+            <button data-provider="openai">OpenAI 兼容</button>
+          </div>
+        </div>
+        <div class="field" id="baseUrlField">
+          <label>API 地址 <span class="hint" id="baseUrlHint">（可修改用于中转/代理）</span></label>
+          <input id="baseUrlInput" spellcheck="false" placeholder="https://api.anthropic.com">
+        </div>
+        <div class="field">
+          <label>API 密钥</label>
+          <div class="pwd-wrap">
+            <input id="apiKeyInput" type="password" spellcheck="false" placeholder="sk-ant-... 或 sk-...">
+            <button class="eye" id="eyeBtn">显示</button>
+          </div>
+        </div>
+        <div class="field" id="modelField">
+          <label>模型名称 <span class="hint">（换模型后可直接对话）</span></label>
+          <input id="modelInput" spellcheck="false" placeholder="claude-sonnet-4-5">
+        </div>
+        <div class="field" id="systemField">
+          <label>系统提示词 <span class="hint">（可选）</span></label>
+          <textarea id="systemInput" placeholder="例如：你是一个简洁友好的助手，用中文回答。"></textarea>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-ghost btn-sm" id="backToListBtn">← 返回列表</button>
+          <button class="btn btn-ghost btn-sm" id="testBtn">测试连接</button>
+          <span class="test-result" id="testResult"></span>
+          <button class="btn btn-primary" id="saveProfileBtn">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud model modal -->
+<div class="modal" id="modelModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>云端模型<span class="mh-sub">不同模型消耗积分不同</span></h2>
+      <button class="icon-btn" id="closeModelModal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="notice">提示：服务器内存有限，同一时间只加载一个模型；切换后首次使用需等待几秒加载。积分不多时可选 3B / 1.5B 更省积分。</div>
+      <div id="modelList"></div>
+      <div class="cloud-hint" id="modelHint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Downloads modal -->
+<div class="modal" id="downloadsModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>下载中心<span class="mh-sub">当前对话的可下载内容</span></h2>
+      <button class="icon-btn" id="closeDownloads">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="downloadList"></div>
+  </div>
+</div>
+
+<!-- 注销账号确认 -->
+<div class="modal" id="deleteModal">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-head">
+      <h2>注销账号<span class="mh-sub">需管理员审核</span></h2>
+      <button class="icon-btn" id="closeDeleteModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cloud-hint" style="font-size:12.5px;line-height:1.75;margin-bottom:10px">注销申请提交后，管理员将在 <b>3~5 个工作日</b> 内审核。审核通过后，账号、云端对话记录、积分与头像等数据将被永久删除，无法恢复。</div>
+      <div class="cf"><label>注销原因（可选）</label><textarea id="deleteReason" rows="3" placeholder="例如：不再使用 / 换新账号……" style="width:100%;border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:13px;outline:none;resize:vertical"></textarea></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="ban-btn" id="deleteCancel" style="flex:1;border-color:var(--border);color:var(--text)">暂不注销</button>
+        <button class="ban-btn primary" id="deleteConfirm" style="flex:1;background:#b23b2e;border-color:#b23b2e;color:#fff">确认提交注销申请</button>
+      </div>
+      <div class="cloud-msg" id="deleteMsg" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+<!-- 误封反馈 -->
+<div class="modal" id="appealModal">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-head">
+      <h2>反馈误封<span class="mh-sub">管理员审核后可解封</span></h2>
+      <button class="icon-btn" id="closeAppealModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cloud-hint" style="font-size:12.5px;line-height:1.75;margin-bottom:10px">请说明你认为被误封的原因，提交后管理员会尽快审核；审核通过将自动解除封禁。</div>
+      <textarea id="appealReason" rows="4" placeholder="请填写误封理由（必填）…" style="width:100%;border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:13px;outline:none;resize:vertical"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="ban-btn" id="appealCancel" style="flex:1;border-color:var(--border);color:var(--text)">取消</button>
+        <button class="ban-btn primary" id="appealSubmit" style="flex:1">提交反馈</button>
+      </div>
+      <div class="cloud-msg" id="appealMsg" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+<!-- 封禁说明 -->
+<div class="modal" id="banInfoModal">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-head">
+      <h2>封禁说明<span class="mh-sub">WRISTAI 账号规则</span></h2>
+      <button class="icon-btn" id="closeBanInfoModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="cloud-hint" style="font-size:12.5px;line-height:1.8">账号封禁通常因为违反《用户协议》或社区规范。若你认为属于误封：<br>1. 点击对话中的「反馈误封」并填写理由；<br>2. 管理员审核通过后会自动解封，无需重新注册；<br>3. 也可联系用户交流 QQ 群：1129293146。</div>
+      <button class="ban-btn primary" id="banInfoAppeal" style="width:100%;margin-top:12px">去反馈误封</button>
+    </div>
+  </div>
+</div>
+<!-- 个人主页（内嵌，风格统一，可随时关闭） -->
+<div class="modal" id="homeModal">
+  <div class="modal-card home-card">
+    <div class="modal-head">
+      <h2>个人主页<span class="mh-sub">积分 / 签到 / 明细 / 账号</span></h2>
+      <div style="display:flex;gap:6px;align-items:center">
+        <a class="icon-btn" id="homeOpenNew" target="_blank" rel="noopener" title="在新窗口打开" style="text-decoration:none">↗</a>
+        <button class="icon-btn" id="closeHomeModal" title="返回应用">✕</button>
+      </div>
+    </div>
+    <iframe class="home-frame" id="homeFrame" src="about:blank" title="个人主页"></iframe>
+  </div>
+</div>
+
+<!-- Image lightbox -->
+<div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="图片预览"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ WRISTAI starburst logo ============ */
+(function(){
+  const g=document.getElementById('petals');
+  if(!g)return;
+  for(let i=0;i<8;i++){
+    const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    r.setAttribute('x','45.5');r.setAttribute('y','8');r.setAttribute('width','9');r.setAttribute('height','40');
+    r.setAttribute('rx','4.5');r.setAttribute('fill','currentColor');
+    r.setAttribute('transform',`rotate(${i*45} 50 50)`);
+    g.appendChild(r);
+  }
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx','50');c.setAttribute('cy','50');c.setAttribute('r','9');c.setAttribute('fill','currentColor');
+  g.appendChild(c);
+})();
+const LOGO_SVG='<img src="./icon-512.png?v=10" alt="WRISTAI" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+
+/* ============ State & storage ============ */
+const KEY='claude_pwa_v3';
+const DEFAULT_SETTINGS={
+  provider:'anthropic',
+  baseUrl:'https://api.anthropic.com',
+  openaiBaseUrl:'https://api.openai.com/v1',
+  apiKey:'',
+  openaiApiKey:'',
+  model:'claude-sonnet-4-5',
+  openaiModel:'gpt-4o-mini',
+  system:''
+};
+function makeProfile(name,base){return Object.assign({id:uid(),name:name||'默认配置'},JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),base||{})}
+let state={profiles:[],activeProfileId:null,chats:[],activeId:null,mode:'cloud'};
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){
+      const d=JSON.parse(raw);
+      if(Array.isArray(d.profiles)&&d.profiles.length){state.profiles=d.profiles;state.activeProfileId=d.activeProfileId||d.profiles[0].id}
+      else if(d.settings){const p=makeProfile('我的配置',d.settings);state.profiles=[p];state.activeProfileId=p.id}
+      state.chats=d.chats||[];state.activeId=d.activeId||null;state.mode=d.mode==='api'?'api':'cloud';
+    }
+  }catch(e){}
+  if(!state.profiles.length){const p=makeProfile('默认配置');state.profiles=[p];state.activeProfileId=p.id}
+  if(!state.profiles.find(p=>p.id===state.activeProfileId))state.activeProfileId=state.profiles[0].id;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('本地存储写入失败','err')}}
+load();
+
+/* ============ 云端账号状态 ============ */
+const CLOUD_KEY='claude_cloud_v1';
+let cloud={token:'',email:'',points:0,level:'normal',canCheckin:true,isAdmin:false,avatar:'',model:'qwen35_9b',banned:false,banReason:'',bannedAt:'',deletePending:false,deleteRequestedAt:'',appealPending:false};
+try{const c=JSON.parse(localStorage.getItem(CLOUD_KEY)||'null');if(c&&c.token)cloud=Object.assign(cloud,c)}catch(e){}
+function saveCloud(){try{localStorage.setItem(CLOUD_KEY,JSON.stringify(cloud))}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const messagesEl=$('messages'), inner=$('msgsInner'), input=$('input'), sendBtn=$('sendBtn');
+let currentChat=()=>state.chats.find(c=>c.id===state.activeId);
+let generating=false, abortCtrl=null;
+let autoStick=true, _scrollRAF=false;
+function nearBottom(){return messagesEl.scrollHeight-messagesEl.scrollTop-messagesEl.clientHeight<90}
+// 生成回答期间：用户一旦向上滑动/滚动，就停止自动跟随，保证随时可以自由滚动查看
+messagesEl.addEventListener('scroll',()=>{if(generating)autoStick=nearBottom()},{passive:true});
+messagesEl.addEventListener('touchstart',()=>{if(generating)autoStick=nearBottom()},{passive:true});
+messagesEl.addEventListener('wheel',()=>{if(generating)autoStick=nearBottom()},{passive:true});
+let pendingImages=[], pendingFiles=[];
+
+/* ============ Helpers ============ */
+function uid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function fmtTitle(text){return text.replace(/\s+/g,' ').trim().slice(0,28)||'新对话'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg,type){const t=$('toast');t.textContent=msg;t.className='toast show'+(type==='err'?' err':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast',2600)}
+
+/* active profile accessors */
+function activeProfile(){return state.profiles.find(p=>p.id===state.activeProfileId)||state.profiles[0]}
+function aiName(){if(state.mode==='api'){const p=activeProfile();return (p&&p.name)||activeModel()||'在线API'}return 'WRISTAI'}
+function activeBaseUrl(){const p=activeProfile();return p.provider==='anthropic'?p.baseUrl:p.openaiBaseUrl}
+function activeModel(){const p=activeProfile();return p.provider==='anthropic'?p.model:p.openaiModel}
+function activeKey(){const p=activeProfile();return p.provider==='anthropic'?p.apiKey:p.openaiApiKey}
+
+/* file download (native plugin on APK, blob on web) */
+function downloadFile(name,content,mime){
+  const mt=mime||'text/plain;charset=utf-8';
+  try{
+    const FS=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.FileSaver);
+    if(FS&&typeof FS.saveFile==='function'){
+      FS.saveFile({name:name,content:content,mimeType:mt})
+        .then(()=>toast('已保存到手机「下载」目录：'+name))
+        .catch(()=>fallbackDownload(name,content,mt));
+      return;
+    }
+  }catch(e){}
+  fallbackDownload(name,content,mt);
+}
+function fallbackDownload(name,content,mt){
+  const blob=new Blob([content],{type:mt});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* ============ Markdown renderer ============ */
+const EXT={javascript:'js',js:'js',typescript:'ts',ts:'ts',python:'py',py:'py',html:'html',css:'css',json:'json',bash:'sh',shell:'sh',sql:'sql',java:'java',cpp:'cpp','c++':'cpp',c:'c',go:'go',rust:'rs',ruby:'rb',php:'php',xml:'xml',yaml:'yml',markdown:'md'};
+function extOf(lang){
+  const l=(lang||'').trim().toLowerCase();
+  if(EXT[l])return EXT[l];
+  const m=l.match(/([a-z0-9]+)$/);return m?m[1]:'txt';
+}
+function mdToHtml(src){
+  const blocks=[];
+  let text=String(src).replace(/```([^\n`]*)\n?([\s\S]*?)```/g,(m,lang,code)=>{
+    blocks.push({lang:(lang||'text').trim(),code:code.replace(/\n$/,'')});
+    return '\u0000CB'+(blocks.length-1)+'\u0000';
+  });
+  // 图片语法在 esc 之前提取成占位符，避免 URL 里的 & 等被转义
+  const imgBlocks=[];
+  text=text.replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+|(?:data:image\/[^;]+;base64,[^\s)]+))\)/g,(m,alt,url)=>{
+    imgBlocks.push({alt:alt||'图片',url:url});
+    return '\u0000IM'+(imgBlocks.length-1)+'\u0000';
+  });
+  let html=esc(text);
+  // 还原图片占位符为可放大/可下载的图片卡片
+  html=html.replace(/\u0000IM(\d+)\u0000/g,(m,i)=>{
+    const im=imgBlocks[+i];
+    const u=esc(im.url),a=esc(im.alt);
+    return '<div class="md-img-wrap"><img class="md-img" src="'+u+'" alt="'+a+'" data-src="'+u+'" loading="lazy">'+
+           '<div class="md-img-bar"><span>'+a+'</span><button onclick="downloadMdImage(this)" title="下载图片">⬇ 下载</button></div></div>';
+  });
+  const inlines=[];
+  html=html.replace(/`([^`\n]+)`/g,(m,c)=>{inlines.push(c);return '\u0000IN'+(inlines.length-1)+'\u0000'});
+  html=html.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+           .replace(/__([^_]+)__/g,'<strong>$1</strong>')
+           .replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>')
+           .replace(/(^|[^_])_([^_\n]+)_/g,'$1<em>$2</em>')
+           .replace(/~~([^~]+)~~/g,'<del>$1</del>')
+           .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  html=html.replace(/\u0000IN(\d+)\u0000/g,(m,i)=>'<code class="inline">'+inlines[+i]+'</code>');
+  const lines=html.split('\n'),out=[];let i=0,ul=false,ol=false;
+  const close=()=>{if(ul){out.push('</ul>');ul=false}if(ol){out.push('</ol>');ol=false}};
+  while(i<lines.length){
+    const line=lines[i];let m;
+    const cb=line.trim().match(/^\u0000CB(\d+)\u0000$/);
+    if(cb){close();const b=blocks[+cb[1]];const ext=extOf(b.lang);
+      const fn=/^[^\s]+\.[A-Za-z0-9]{1,6}$/.test(b.lang.trim())?b.lang.trim():('snippet.'+ext);
+      out.push('<div class="code-wrap"><div class="code-head"><span class="lang">'+esc(b.lang)+'</span><div class="code-actions"><button onclick="copyCode(this)">复制</button><button onclick="downloadCode(this)" data-ext="'+ext+'" data-fname="'+esc(fn)+'">下载</button></div></div><pre><code>'+b.code+'</code></pre></div>');i++;continue;}
+    if(m=line.match(/^(#{1,4})\s+(.*)$/)){close();const l=m[1].length;out.push('<h'+l+'>'+m[2]+'</h'+l+'>');i++;continue}
+    if(/^\s*-{3,}\s*$/.test(line)){close();out.push('<hr>');i++;continue}
+    if(m=line.match(/^&gt;\s?(.*)$/)){close();out.push('<blockquote>'+m[1]+'</blockquote>');i++;continue}
+    if(line.includes('|')&&i+1<lines.length&&/^\s*\|?[\s:\-|]+\|?\s*$/.test(lines[i+1])){
+      close();const parse=r=>r.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(s=>s.trim());
+      const head=parse(line);i+=2;const rows=[];
+      while(i<lines.length&&lines[i].includes('|')){rows.push(parse(lines[i]));i++}
+      let t='<div class="table-wrap"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>';
+      t+=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';out.push(t);continue;
+    }
+    if(m=line.match(/^\s*[-*+]\s+(.*)$/)){if(ol){out.push('</ol>');ol=false}if(!ul){out.push('<ul>');ul=true}out.push('<li>'+m[1]+'</li>');i++;continue}
+    if(m=line.match(/^\s*\d+\.\s+(.*)$/)){if(ul){out.push('</ul>');ul=false}if(!ol){out.push('<ol>');ol=true}out.push('<li>'+m[1]+'</li>');i++;continue}
+    if(!line.trim()){close();i++;continue}
+    close();out.push('<p>'+line+'</p>');i++;
+  }
+  close();return out.join('');
+}
+function copyCode(btn){const code=btn.closest('.code-wrap').querySelector('pre code').textContent;navigator.clipboard.writeText(code).then(()=>toast('已复制代码')).catch(()=>toast('复制失败','err'))}
+function downloadCode(btn){const wrap=btn.closest('.code-wrap');const code=wrap.querySelector('pre code').textContent;const fn=btn.dataset.fname||('snippet.'+(btn.dataset.ext||'txt'));downloadFile(fn,code);toast('已下载 '+fn)}
+
+/* ============ Render chat list ============ */
+function renderList(){
+  const q=$('searchInput').value.trim().toLowerCase();
+  const list=$('chatList');list.innerHTML='';
+  const chats=state.chats.filter(c=>!q||c.title.toLowerCase().includes(q)).sort((a,b)=>b.updatedAt-a.updatedAt);
+  if(!chats.length){list.innerHTML='<div class="group-label">'+(q?'无匹配对话':'还没有对话')+'</div>';return}
+  const groups={今天:[],昨天:[],更早:[]};const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
+  chats.forEach(c=>{const d=c.updatedAt||0;if(d>=t0)groups['今天'].push(c);else if(d>=t0-86400000)groups['昨天'].push(c);else groups['更早'].push(c)});
+  for(const g of ['今天','昨天','更早']){
+    if(!groups[g].length)continue;
+    const lab=document.createElement('div');lab.className='group-label';lab.textContent=g;list.appendChild(lab);
+    groups[g].forEach(c=>{
+      const el=document.createElement('div');el.className='chat-item'+(c.id===state.activeId?' active':'');
+      el.innerHTML='<span class="title"></span><button class="del" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>';
+      el.querySelector('.title').textContent=c.title;
+      el.onclick=()=>openChat(c.id);
+      el.querySelector('.del').onclick=e=>{e.stopPropagation();delChat(c.id)};
+      list.appendChild(el);
+    });
+  }
+}
+function openChat(id){state.activeId=id;save();renderList();renderMessages();closeSidebar()}
+function newChat(){state.activeId=null;save();renderList();renderWelcome();input.focus();closeSidebar()}
+function delChat(id){const c=state.chats.find(x=>x.id===id);if(!c)return;if(!confirm('删除对话「'+c.title+'」？'))return;state.chats=state.chats.filter(x=>x.id!==id);if(state.activeId===id)state.activeId=null;save();renderList();state.activeId?renderMessages():renderWelcome();deleteCloudChat(id)}
+
+/* ============ Render messages / welcome ============ */
+const SUGGEST=['帮我写一段Python爬取网页标题的代码','用简单的语言解释一下量子计算','给我写一封正式的请假邮件','解释 REST API 和 GraphQL 的区别'];
+function renderWelcome(){
+  inner.innerHTML='<div class="welcome"><div class="wlogo">'+LOGO_SVG+'</div><h1>下午好</h1><p>今天有什么可以帮你的？</p><div class="suggest">'+SUGGEST.map(s=>'<button>'+esc(s)+'</button>').join('')+'</div></div>';
+  inner.querySelectorAll('.suggest button').forEach(b=>b.onclick=()=>{input.value=b.textContent;input.focus();autoResize()});
+}
+function renderMessages(){
+  inner.innerHTML='';
+  const chat=currentChat();
+  if(!chat||!chat.messages.length){renderWelcome();return}
+  chat.messages.forEach(m=>appendMessage(m,false));
+  scrollBottom(true);
+}
+function appendMessage(msg,animate=true){
+  if(inner.querySelector('.welcome'))inner.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='msg '+(msg.role==='user'?'user':'claude');
+  if(msg._ban){
+    wrap.className='msg claude ban-msg';
+    wrap.innerHTML='<div class="m-avatar">'+LOGO_SVG+'</div><div class="m-body">'+
+      '<div class="ban-card">'+
+        '<div class="ban-head"><svg class="ban-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5"><circle cx="24" cy="24" r="18"/><path d="M11.5 11.5l25 25"/></svg><div class="ban-title">你的账号已被封禁</div></div>'+
+        '<div class="ban-desc">由于违反我们的服务条款，你的 WRISTAI 账号已被封禁。</div>'+
+        (msg._banReason?'<div class="ban-reason">封禁原因：'+esc(msg._banReason)+'</div>':'')+
+        '<div class="ban-desc">如果你认为这是一个错误，请联系支持团队。</div>'+
+        '<div class="ban-actions"><button class="ban-btn primary" data-act="appeal">反馈误封</button><button class="ban-btn" data-act="more">了解更多</button></div>'+
+        '<div class="ban-pending" style="display:none"></div>'+
+      '</div></div>';
+    const card=wrap.querySelector('.ban-card');
+    wrap.querySelectorAll('.ban-btn').forEach(b=>{b.onclick=()=>{if(b.dataset.act==='appeal')openAppealModal();else openBanInfoModal();}});
+    if(cloud.appealPending&&card){
+      const pd=card.querySelector('.ban-pending');pd.style.display='';pd.textContent='误封反馈已提交，等待管理员审核';
+      const ab=card.querySelector('[data-act="appeal"]');if(ab){ab.disabled=true;ab.textContent='已提交反馈，等待审核';ab.style.opacity='.55'}
+    }
+    if(!animate)wrap.style.animation='none';
+    inner.appendChild(wrap);
+    return wrap;
+  }
+  if(msg.role==='user'){
+    const uav=cloud.avatar||'';
+    wrap.innerHTML='<div class="m-avatar avatar u-av">'+(uav?'<img src="'+uav+'" alt="我的头像">':'我')+'</div><div class="m-body"><div class="bubble"></div></div>';
+    const bubble=wrap.querySelector('.bubble');
+    let imgs='';
+    if(msg.images&&msg.images.length){
+      imgs=msg.images.map(im=>'<img class="msg-img" src="'+im.dataUrl+'" alt="'+esc(im.name)+'" data-full="'+im.dataUrl+'">').join('');
+    }
+    let fh='';
+    if(msg.files&&msg.files.length){
+      fh='<div class="msg-files">'+msg.files.map(f=>'<span class="msg-file">📎 '+esc(f.name||'文件')+'</span>').join('')+'</div>';
+    }
+    bubble.innerHTML=(imgs?'<div>'+imgs+'</div>':'')+fh+esc(msg.content||'');
+    bubble.querySelectorAll('.msg-img').forEach(im=>im.onclick=()=>openLightbox(im.dataset.full));
+  }else{
+    const hasThink=!!(msg.reasoning||(msg.steps&&msg.steps.length)||msg._pending);
+    wrap.innerHTML='<div class="m-avatar">'+LOGO_SVG+'</div><div class="m-body"><div class="m-name">'+esc(aiName())+'</div>'+
+      (hasThink?'<div class="think-box'+(msg._pending?' thinking':'')+'"><div class="think-head"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 00-3.5 10.9c.6.4.9 1 .9 1.7V17h5.2v-1.4c0-.7.3-1.3.9-1.7A6 6 0 0012 3zM9.5 20h5"/></svg></span><span class="tt">思考中…</span><span class="tg">▶</span></div><div class="think-body"></div></div>':'')+
+      '<div class="md"></div><div class="msg-actions"><button class="cp">复制</button><button class="dl">下载 .md</button><button class="ex">⬇ 导出文件</button></div></div>';
+    const md=wrap.querySelector('.md');md.innerHTML=mdToHtml(msg.content)+(msg._pending?'<span class="cursor"></span>':'');
+    wrap.querySelector('.cp').onclick=()=>{navigator.clipboard.writeText(msg.content).then(()=>toast('已复制')).catch(()=>toast('复制失败','err'))};
+    wrap.querySelector('.dl').onclick=()=>downloadFile('claude-reply.md',msg.content,'text/markdown;charset=utf-8');
+    wrap.querySelector('.ex').onclick=()=>showExportMenu(wrap.querySelector('.ex'));
+    wrap._md=md;wrap._msg=msg;
+    if(wrap.querySelector('.think-box')){
+      const box=wrap.querySelector('.think-box');
+      box.classList.add('open');
+      box.querySelector('.think-head').onclick=()=>box.classList.toggle('open');
+      wrap._think=box;renderThink(wrap,msg,!!msg._pending);
+    }
+  }
+  if(!animate)wrap.style.animation='none';
+  inner.appendChild(wrap);
+  return wrap;
+}
+function stepIcon(s){
+  const n=String(s.name||'');
+  if(/联网|检索|网页/.test(n))return '🌐';
+  if(/附件|图片|文件|OCR/.test(n))return '📎';
+  if(/模型|接口|调用|加载/.test(n))return '⚙';
+  if(/完成|回答|缓存/.test(n))return '✓';
+  if(/等待|收到|准备/.test(n))return '•';
+  return '•';
+}
+function addThinkStep(msg,name,detail,ms,node){
+  msg.steps=msg.steps||[];
+  msg.steps.push({name:name,detail:detail||'',ms:ms==null?undefined:ms});
+  if(node)renderThink(node,msg,!!msg._pending);
+}
+function mergeThinkSteps(msg,steps,node){
+  if(!Array.isArray(steps)||!steps.length)return;
+  msg.steps=msg.steps||[];
+  const seen={};msg.steps.forEach(s=>seen[s.name+'|'+(s.detail||'')]=1);
+  steps.forEach(s=>{
+    if(s.name==='收到问题'&&msg.steps.some(x=>x.name==='收到问题'))return;
+    const k=s.name+'|'+(s.detail||'');if(!seen[k]){msg.steps.push(s);seen[k]=1}
+  });
+  if(node)renderThink(node,msg,!!msg._pending);
+}
+function renderThink(node,msg,generating){
+  const box=node._think;if(!box)return;
+  const steps=msg.steps||[],r=msg.reasoning||'';
+  if(!r&&!steps.length&&!generating){box.remove();node._think=null;return}
+  box.classList.toggle('thinking',!!generating);
+  const head=box.querySelector('.tt'),body=box.querySelector('.think-body');
+  head.textContent=generating?'思考中…（可展开查看工具调用）':((steps.length?'已展示工具调用':'已深度思考')+(msg._thinkSecs?'（用时 '+msg._thinkSecs+' 秒）':''));
+  let html='';
+  if(steps.length){
+    html+='<div class="think-steps">'+steps.map(s=>{
+      const sec=(s.ms!=null&&!isNaN(s.ms))?'['+(Math.max(0,s.ms)/1000).toFixed(1)+'s] ':'';
+      return '<div class="think-step '+(/完成|缓存/.test(s.name||'')?'done':'')+'"><span class="step-ic">'+esc(stepIcon(s))+'</span><span class="step-tx">'+esc(sec+String(s.name||'')+(s.detail?' · '+s.detail:''))+'</span></div>';
+    }).join('')+'</div>';
+  }
+  if(generating&&!msg.content)html+='<div class="think-step wait"><span class="step-ic">⏳</span><span class="step-tx">'+esc(msg._waitText||'等待模型响应…')+'</span></div>';
+  if(r)html+='<div class="think-text">'+esc(r)+'</div>';
+  body.innerHTML=html;
+  body.scrollTop=body.scrollHeight;
+}
+function scrollBottom(force){
+  if(force)autoStick=true;
+  if(!autoStick)return;          // 用户正在上滑阅读时，不抢滚动条
+  if(_scrollRAF)return;
+  _scrollRAF=true;
+  requestAnimationFrame(()=>{_scrollRAF=false;if(!autoStick)return;messagesEl.scrollTop=messagesEl.scrollHeight;});
+}
+function openLightbox(src){$('lightboxImg').src=src;$('lightbox').classList.add('show')}
+/* ============ AI 回复附件：图片下载 / 文件导出 ============ */
+function b64ToBlob(b64,mime){
+  try{const bin=atob(b64);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    return new Blob([arr],{type:mime||'application/octet-stream'})}catch(e){return null}
+}
+function saveBase64(name,b64,mime){
+  const blob=b64ToBlob(b64,mime);if(!blob){toast('文件数据异常','err');return}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+// 下载 AI 回复里的图片：先尝试同源直连，失败走服务端代理（解决跨域）
+async function downloadMdImage(btn){
+  const img=btn.closest('.md-img-wrap').querySelector('.md-img');
+  const url=img.getAttribute('data-src')||img.src;
+  const name=(img.alt||'WRISTAI图片').replace(/[\\/:*?"<>|]/g,'_')+'.jpg';
+  toast('正在下载图片…');
+  try{
+    if(!cloud.loggedIn&&!cloudLoggedIn())throw new Error('请先登录');
+    const j=await cloudFetch('/api/img_proxy',{url:url});
+    if(!j.ok||!j.base64)throw new Error(j.error||'图片下载失败');
+    saveBase64(name,j.base64,j.mime||'image/jpeg');toast('已下载：'+name);
+  }catch(e){toast(e.message||'图片下载失败','err')}
+}
+// 由 AI 回复内容生成真实文件（pdf/docx/xlsx/txt/md/csv）并下载
+let _exportMenu=null;
+function closeExportMenu(){if(_exportMenu){_exportMenu.remove();_exportMenu=null}}
+function showExportMenu(anchorBtn){
+  closeExportMenu();
+  const menu=document.createElement('div');menu.className='export-menu show';
+  const items=[['pdf','PDF 文档','#'],['docx','Word 文档','W'],['xlsx','Excel 表格','X'],['txt','纯文本 TXT','T'],['md','Markdown','M']];
+  menu.innerHTML=items.map(it=>'<button data-fmt="'+it[0]+'"><span class="em-ic">'+it[2]+'</span><span>'+it[1]+'</span></button>').join('');
+  document.body.appendChild(menu);_exportMenu=menu;
+  const r=anchorBtn.getBoundingClientRect();
+  const top=Math.max(8,Math.min(r.top-4,window.innerHeight-menu.offsetHeight-8));
+  const left=Math.max(8,Math.min(r.left,window.innerWidth-menu.offsetWidth-8));
+  menu.style.top=top+'px';menu.style.left=left+'px';
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{const fmt=b.dataset.fmt;closeExportMenu();exportAiFile(fmt)});
+  setTimeout(()=>document.addEventListener('click',_closeOnOutside,{once:true}),0);
+}
+function _closeOnOutside(e){if(_exportMenu&&!_exportMenu.contains(e.target))closeExportMenu()}
+async function exportAiFile(fmt){
+  const chat=currentChat();if(!chat)return;
+  const msgs=chat.messages||[];let content='',title='WRISTAI 回复';
+  for(const m of msgs){if(m.role==='assistant'&&m.content&&!m._pending){content=m.content;break}}
+  if(!content){toast('还没有可导出的回答','err');return}
+  const firstLine=content.split('\n').find(l=>l.trim())||'';
+  title=firstLine.replace(/^#+\s*/,'').slice(0,24)||'WRISTAI 回复';
+  const extMap={pdf:'pdf',docx:'docx',xlsx:'xlsx',txt:'txt',md:'md',csv:'csv'};
+  const name=title.replace(/[\\/:*?"<>|]/g,'_')+'.'+(extMap[fmt]||fmt);
+  toast('正在生成 '+fmt.toUpperCase()+' 文件…');
+  try{
+    if(fmt==='txt'||fmt==='md'){downloadFile(name,content,fmt==='md'?'text/markdown;charset=utf-8':'text/plain;charset=utf-8');toast('已下载：'+name);return}
+    const j=await cloudFetch('/api/file',{format:fmt,name:name,title:title,content:content});
+    if(!j.ok||!j.base64)throw new Error(j.error||'文件生成失败');
+    saveBase64(j.name||name,j.base64,j.mime);toast('已下载：'+(j.name||name));
+  }catch(e){toast(e.message||'导出失败','err')}
+}
+
+/* ============ Image / file attach ============ */
+function fileSizeStr(n){return n>=1048576?(n/1048576).toFixed(1)+'MB':(n>=1024?Math.round(n/1024)+'KB':n+'B')}
+function base64FromArrayBuffer(buf){
+  const bytes=new Uint8Array(buf);let bin='';const chunk=0x8000;
+  for(let i=0;i<bytes.length;i+=chunk)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  return btoa(bin);
+}
+function readImageCompressed(f){
+  return new Promise((resolve,reject)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>reject(new Error('读取图片失败'));
+    fr.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('无法解析这张图片'));
+      img.onload=()=>{
+        try{
+          const maxSide=1280;let w=img.width||maxSide,h=img.height||maxSide;
+          const scale=Math.min(1,maxSide/Math.max(w,h));
+          w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
+          const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+          const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+          const dataUrl=cv.toDataURL('image/jpeg',0.84);
+          resolve({name:f.name,dataUrl:dataUrl,mime:'image/jpeg',base64:(dataUrl.split(',')[1]||'')});
+        }catch(e){reject(new Error('图片处理失败'))}
+      };
+      img.src=String(fr.result);
+    };
+    fr.readAsDataURL(f);
+  });
+}
+function renderAttachPreview(){
+  const box=$('attachPreview');box.innerHTML='';
+  pendingImages.forEach((im,i)=>{
+    const d=document.createElement('div');d.className='thumb';
+    d.innerHTML='<img src="'+im.dataUrl+'" alt="'+esc(im.name)+'"><button class="rm" title="移除">×</button>';
+    d.querySelector('.rm').onclick=()=>{pendingImages.splice(i,1);renderAttachPreview()};
+    box.appendChild(d);
+  });
+  pendingFiles.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='file-chip';
+    d.innerHTML='<span class="fn">📎 '+esc(f.name)+'<br><span style="color:#888">'+fileSizeStr(f.size||0)+'</span></span><button class="rm" title="移除">×</button>';
+    d.querySelector('.rm').onclick=()=>{pendingFiles.splice(i,1);renderAttachPreview()};
+    box.appendChild(d);
+  });
+}
+$('fileInput').onchange=async e=>{
+  const files=Array.from(e.target.files||[]);e.target.value='';
+  for(const f of files){
+    if(f.type&&f.type.indexOf('image/')===0&&!/svg/i.test(f.type)){
+      if(pendingImages.length>=4){toast('最多附加 4 张图片','err');break}
+      if(f.size>15*1024*1024){toast('图片太大（超过 15MB）','err');continue}
+      try{const im=await readImageCompressed(f);pendingImages.push(im);renderAttachPreview();toast('已附加图片：'+f.name)}
+      catch(err){toast(err.message||'图片读取失败','err')}
+    }else{
+      if(pendingFiles.length>=4){toast('最多附加 4 个文件','err');break}
+      if(f.size>10*1024*1024){toast('文件太大（超过 10MB）','err');continue}
+      try{
+        const buf=await f.arrayBuffer();
+        pendingFiles.push({name:f.name,mime:f.type||'',size:f.size,base64:base64FromArrayBuffer(buf)});
+        renderAttachPreview();toast('已附加文件：'+f.name);
+      }catch(err){toast('文件读取失败','err')}
+    }
+  }
+};
+
+/* ============ Send / stream ============ */
+function autoResize(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px'}
+function normalizeUrl(base,path){
+  let b=String(base||'').trim().replace(/\/+$/,'');
+  if(b.endsWith(path))return b;
+  return b+path;
+}
+function isNativeApp(){return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())}
+/* ---- 通知栏：显示 AI 生成进度（仅原生 APK） ---- */
+let _notifPermAsked=false;
+function notifPlugin(){return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Notif)||null}
+function notifAskPerm(){
+  if(!isNativeApp()||_notifPermAsked)return;_notifPermAsked=true;
+  const np=notifPlugin();if(np&&typeof np.requestPermission==='function')np.requestPermission().catch(()=>{});
+}
+function notifStart(t){const np=notifPlugin();if(np&&np.start)np.start({text:String(t||'').slice(0,60)}).catch(()=>{})}
+function notifUpdate(t){const np=notifPlugin();if(np&&np.update)np.update({text:String(t||'').slice(0,60)}).catch(()=>{})}
+function notifDone(t){const np=notifPlugin();if(np&&np.done)np.done({text:String(t||'').slice(0,60)}).catch(()=>{})}
+function notifFail(t){const np=notifPlugin();if(np&&np.fail)np.fail({text:String(t||'').slice(0,60)}).catch(()=>{})}
+async function readErrText(resp){
+  let t='';try{t=(await resp.text()).slice(0,800)}catch(e){}
+  try{const j=JSON.parse(t);if(j.error){return j.error.message||JSON.stringify(j.error)};if(j.message)return j.message}catch(e){}
+  return t;
+}
+function buildMsgContent(m,p){
+  if(m.images&&m.images.length){
+    const arr=[];
+    if(m.content)arr.push({type:'text',text:m.content});
+    m.images.forEach(im=>{
+      if(p.provider==='openai'){
+        arr.push({type:'image_url',image_url:{url:im.dataUrl}});
+      }else{
+        arr.push({type:'image',source:{type:'base64',media_type:im.mime||'image/jpeg',data:im.base64}});
+      }
+    });
+    return arr;
+  }
+  return m.content;
+}
+async function streamChat(messages,onDelta,signal,settingsOverride){
+  const s=settingsOverride||activeProfile();
+  const native=isNativeApp();
+  let url,headers,body;
+  if(s.provider==='anthropic'){
+    url=normalizeUrl(s.baseUrl,'/v1/messages');
+    headers={'content-type':'application/json','x-api-key':(s.apiKey||''),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+    body={model:s.model,max_tokens:4096,stream:!native,messages:messages.map(m=>({role:m.role,content:buildMsgContent(m,s)}))};
+    if(s.system)body.system=s.system;
+  }else{
+    url=normalizeUrl(s.openaiBaseUrl,'/chat/completions');
+    headers={'content-type':'application/json','authorization':'Bearer '+(s.openaiApiKey||'')};
+    const msgs=[];if(s.system)msgs.push({role:'system',content:s.system});
+    msgs.push(...messages.map(m=>({role:m.role,content:buildMsgContent(m,s)})));
+    body={model:s.openaiModel,stream:!native,messages:msgs};
+  }
+
+  const resp=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});
+  if(!resp.ok){const errText=await readErrText(resp);throw new Error('HTTP '+resp.status+(errText?' · '+errText:''))}
+
+  /* ---- native APK: CapacitorHttp non-stream, then typewriter ---- */
+  if(native){
+    let data;try{data=await resp.json()}catch(e){throw new Error('接口返回的不是有效 JSON：'+(await readErrText(resp)).slice(0,200))}
+    let text='',reasoning='';
+    if(s.provider==='anthropic'){
+      if(data.error)throw new Error(data.error.message||'接口错误');
+      if(Array.isArray(data.content)){
+        text=data.content.filter(c=>c.type==='text').map(c=>c.text||'').join('');
+        reasoning=data.content.filter(c=>c.type==='thinking').map(c=>c.thinking||'').join('');
+      }
+      if(data.stop_reason==='max_tokens')text+='\n\n（已达到最大长度上限）';
+    }else{
+      if(data.error)throw new Error(data.error.message||'接口错误');
+      const ch=(data.choices&&data.choices[0])||{},msg=ch.message||ch.delta||{};
+      text=msg.content||ch.text||'';
+      reasoning=msg.reasoning_content||msg.reasoning||'';
+    }
+    if(!text&&!reasoning)throw new Error('接口未返回文本，请检查模型名称与密钥权限');
+    if(reasoning){
+      const rs=Math.max(1,Math.ceil(reasoning.length/40));
+      for(let i=0;i<reasoning.length;i+=rs){
+        if(signal&&signal.aborted)break;
+        onDelta(reasoning.slice(i,i+rs),'reasoning');
+        await new Promise(r=>setTimeout(r,8));
+      }
+    }
+    const step=Math.max(1,Math.ceil(text.length/60));
+    for(let i=0;i<text.length;i+=step){
+      if(signal&&signal.aborted)break;
+      onDelta(text.slice(i,i+step),'content');
+      await new Promise(r=>setTimeout(r,12));
+    }
+    return;
+  }
+
+  /* ---- web: SSE stream ---- */
+  if(!resp.body)throw new Error('接口未返回内容流');
+  const reader=resp.body.getReader(),dec=new TextDecoder();let buf='';
+  while(true){
+    const {done,value}=await reader.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const parts=buf.split('\n');buf=parts.pop();
+    for(const raw of parts){
+      const line=raw.trim();if(!line||line.startsWith(':'))continue;
+      if(line==='event: error'){continue}
+      if(!line.startsWith('data:'))continue;
+      const data=line.slice(5).trim();if(!data||data==='[DONE]')continue;
+      let j;try{j=JSON.parse(data)}catch(e){continue}
+      if(s.provider==='anthropic'){
+        if(j.type==='content_block_delta'&&j.delta){
+          if(j.delta.type==='text_delta')onDelta(j.delta.text,'content');
+          else if(j.delta.type==='thinking_delta')onDelta(j.delta.thinking,'reasoning');
+        }
+        else if(j.type==='error'||(j.error&&j.error.message))throw new Error(j.error?.message||'接口错误');
+      }else{
+        if(j.error&&j.error.message)throw new Error(j.error.message);
+        const d=j.choices&&j.choices[0]&&j.choices[0].delta;
+        if(d&&(d.reasoning_content||d.reasoning))onDelta(d.reasoning_content||d.reasoning,'reasoning');
+        if(d&&d.content)onDelta(d.content,'content');
+      }
+    }
+  }
+}
+// ---- 云端 AI 接口（服务端模型 + 用户积分） ----
+const CLOUD_BASE='https://a16bf40815d1b71d6.app.workbuddy.host';
+const CLOUD_SC='3WPUFBMC5O';
+const ADMIN_URL='https://a16bf40815d1b71d6.app.workbuddy.host/admin?sharecode='+CLOUD_SC;
+let CLOUD_LEVELS={easy:{name:'简单',cost:5},normal:{name:'普通',cost:15},hard:{name:'深入',cost:30}};
+let CLOUD_MODELS=[
+  {id:'ext',name:'WRISTAI 14B 旗舰',short:'14B旗舰',model:'External API',tag:'外部更强',desc:'接入外部 14B 更高配置模型（OpenAI 兼容 API），由管理员在后台配置，默认置顶优先使用',costs:{easy:5,normal:15,hard:30},external:true,loaded:true},
+  {id:'qwen35_9b',name:'WRISTAI 9B 旗舰',short:'9B旗舰',model:'Qwen3.5-9B',tag:'最强',desc:'知识推理最强，适合复杂问题、写作与分析',costs:{easy:5,normal:15,hard:30},loaded:true},
+  {id:'qwen7b',name:'WRISTAI 7B 均衡',short:'7B均衡',model:'Qwen2.5-7B',tag:'均衡',desc:'质量与速度均衡，日常问答够用',costs:{easy:3,normal:10,hard:20}},
+  {id:'qwen3b',name:'WRISTAI 3B 快速',short:'3B快速',model:'Qwen2.5-3B',tag:'快速',desc:'响应快、积分低，适合简单问答与翻译',costs:{easy:2,normal:6,hard:12}},
+  {id:'qwen15',name:'WRISTAI 1.5B 轻量',short:'1.5B轻量',model:'Qwen2.5-1.5B',tag:'省积分',desc:'最省积分，适合短问答与日常闲聊',costs:{easy:1,normal:3,hard:6}}
+];
+const serverCfg={checkin_bonus:500,register_bonus:200,buy_url:'',buy_note:'购买积分'};
+const APP_VERSION='3.3';
+function cloudModel(){return CLOUD_MODELS.find(m=>m.id===(cloud.model||''))||CLOUD_MODELS[0]}
+function cloudModelCost(level){const m=cloudModel();return (m&&m.costs&&m.costs[level]!=null)?m.costs[level]:((CLOUD_LEVELS[level]&&CLOUD_LEVELS[level].cost)||0)}
+function applyModels(models){
+  if(!Array.isArray(models)||!models.length)return;
+  CLOUD_MODELS=models;
+  if(!CLOUD_MODELS.find(m=>m.id===cloud.model))cloud.model=(CLOUD_MODELS.find(m=>m.id==='qwen35_9b')||CLOUD_MODELS[0]).id;
+  if(typeof renderModelList==='function')renderModelList();
+  if(typeof renderCloudPlans==='function')renderCloudPlans();
+  if(typeof refreshModeUI==='function')refreshModeUI();
+}
+function cloudUrl(path){return CLOUD_BASE+path+'?sharecode='+CLOUD_SC}
+function cloudLoggedIn(){return !!cloud.token}
+async function cloudFetch(path,body,opts){
+  opts=opts||{};
+  const headers={'Content-Type':'application/json'};
+  if(cloud.token)headers['X-Auth-Token']=cloud.token;
+  const doFetch=()=>fetch(cloudUrl(path),{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,signal:opts.signal});
+  let resp;
+  try{resp=await doFetch()}
+  catch(e){
+    if(e&&e.name==='AbortError')throw e;
+    // 云端沙箱休眠 / 网络抖动：提示并自动重试一次（携带相同 req_id，不会重复扣分）
+    toast('云端 AI 唤醒中，正在自动重试一次…');
+    await new Promise(r=>setTimeout(r,1500));
+    try{resp=await doFetch()}catch(e2){
+      if(e2&&e2.name==='AbortError')throw e2;
+      throw new Error('云端服务唤醒失败，请再发送一次重试');
+    }
+  }
+  let data=null;try{data=await resp.json()}catch(e){}
+  if(resp.status===401){
+    cloud.token='';cloud.email='';cloud.points=0;cloud.isAdmin=false;saveCloud();
+    throw new Error((data&&data.error)||'登录已失效，请重新登录');
+  }
+  if(!resp.ok){const err=new Error((data&&data.error)||('HTTP '+resp.status));err.status=resp.status;err.data=data;err.banned=!!(data&&data.banned);err.ban_reason=(data&&data.ban_reason)||'';throw err}
+  if(data&&data.error)throw new Error(data.error);
+  return data||{};
+}
+/* ===== 账号云端数据：对话记录 + 在线 API 配置 ===== */
+function sanitizeChatForCloud(c){
+  const messages=(c.messages||[]).slice(0,200).map(m=>{
+    const o={role:m.role==='user'?'user':'assistant',content:String(m.content||'').slice(0,8000)};
+    if(m.reasoning)o.reasoning=String(m.reasoning).slice(0,4000);
+    if(m._thinkSecs)o._thinkSecs=m._thinkSecs;
+    if(m.images&&m.images.length)o.images=m.images.slice(0,4).map(im=>({name:im.name||'图片',mime:im.mime||''}));
+    if(m.files&&m.files.length)o.files=m.files.slice(0,4).map(f=>({name:f.name||'文件',mime:f.mime||'',size:f.size}));
+    if(m.steps&&m.steps.length)o.steps=m.steps.slice(0,15).map(st=>({name:st.name,detail:st.detail,ms:st.ms}));
+    if(m._ban){o._ban=true;o._banReason=String(m._banReason||'').slice(0,200)}
+    return o;
+  });
+  return {id:String(c.id||'').slice(0,80),title:String(c.title||'新对话').slice(0,120),messages,
+          createdAt:+c.createdAt||0,updatedAt:+c.updatedAt||0};
+}
+let _syncingChats=false;
+async function syncCloudChats(){
+  if(!cloudLoggedIn()||_syncingChats)return;
+  _syncingChats=true;
+  try{
+    const j=await cloudFetch('/api/chats');
+    const remote=j.chats||[];let changed=false;
+    remote.forEach(r=>{
+      const i=state.chats.findIndex(c=>c.id===r.id);
+      if(i<0){state.chats.push(r);changed=true}
+      else if((r.updatedAt||0)>(state.chats[i].updatedAt||0)){state.chats[i]=r;changed=true}
+    });
+    const push=state.chats.filter(c=>{const r=remote.find(x=>x.id===c.id);return !r||(+c.updatedAt||0)>(+r.updatedAt||0)});
+    if(push.length)await cloudFetch('/api/chats',{chats:push.map(sanitizeChatForCloud)});
+    if(changed){save();renderList();if(currentChat())renderMessages()}
+  }catch(e){}
+  finally{_syncingChats=false}
+}
+let _chatPushTimer=null;
+function pushCloudChat(chat){
+  if(!cloudLoggedIn()||!chat)return;
+  clearTimeout(_chatPushTimer);
+  _chatPushTimer=setTimeout(()=>{cloudFetch('/api/chats',{chats:[sanitizeChatForCloud(chat)]}).catch(()=>{})},900);
+}
+async function deleteCloudChat(id){
+  if(!cloudLoggedIn()||!id)return;
+  try{await cloudFetch('/api/chat_delete',{id})}catch(e){}
+}
+let _syncingApi=false;
+async function syncApiConfigs(){
+  if(!cloudLoggedIn()||_syncingApi)return;
+  _syncingApi=true;
+  try{
+    const j=await cloudFetch('/api/api-configs');
+    const remote=(j.profiles||[]).filter(p=>p&&p.id).map(p=>Object.assign({},DEFAULT_SETTINGS,{id:p.id},p)).slice(0,20);
+    if(remote.length){
+      const map={};state.profiles.forEach(p=>map[p.id]=p);
+      remote.forEach(p=>{map[p.id]=p});
+      state.profiles=Object.keys(map).slice(0,20).map(k=>map[k]);
+      if(j.activeId&&state.profiles.find(x=>x.id===j.activeId))state.activeProfileId=j.activeId;
+      save();refreshProfileUI();renderProfileList();refreshModeUI();
+    }
+    await pushApiConfigs(true);
+  }catch(e){}
+  finally{_syncingApi=false}
+}
+let _apiPushTimer=null;
+function pushApiConfigs(now){
+  if(!cloudLoggedIn())return;
+  const go=()=>cloudFetch('/api/api-configs',{profiles:state.profiles.slice(0,20),activeId:state.activeProfileId}).catch(()=>{});
+  clearTimeout(_apiPushTimer);
+  if(now)go();else _apiPushTimer=setTimeout(go,700);
+}
+function applyLevels(lv){
+  if(!lv)return;
+  ['easy','normal','hard'].forEach(k=>{
+    const v=lv[k];if(v==null)return;
+    if(typeof v==='object')CLOUD_LEVELS[k]={name:v.name||CLOUD_LEVELS[k].name,cost:v.cost==null?CLOUD_LEVELS[k].cost:v.cost};
+    else CLOUD_LEVELS[k]={name:CLOUD_LEVELS[k].name,cost:v};
+  });
+  renderCloudPlans();
+}
+function renderCloudPlans(){
+  const m=cloudModel();
+  document.querySelectorAll('#cLevels button').forEach(b=>{
+    const lv=CLOUD_LEVELS[b.dataset.level]||{name:b.dataset.level};
+    b.innerHTML='<b>'+esc(lv.name)+'</b>'+cloudModelCost(b.dataset.level)+' 积分';
+    b.classList.toggle('on',b.dataset.level===(cloud.level||'normal'));
+  });
+  const ck=$('cCheckin');
+  if(ck&&cloudLoggedIn()&&cloud.canCheckin)ck.textContent='每日签到 +'+(serverCfg.checkin_bonus||500);
+  const buy=$('cBuy');if(buy)buy.textContent=serverCfg.buy_note||'购买积分';
+  const hl=$('cLevelHint');if(hl)hl.textContent='当前模型：'+m.name+'（简单 '+cloudModelCost('easy')+' / 普通 '+cloudModelCost('normal')+' / 深入 '+cloudModelCost('hard')+' 积分），每次发送成功后按所选难度扣积分；每天可签到一次领取 '+(serverCfg.checkin_bonus||500)+' 积分。';
+  const ver=$('accVer');if(ver)ver.textContent='WRISTAI · 开发者 @Velvetine · v'+APP_VERSION;
+  const cmn=$('cModelName');if(cmn)cmn.textContent=m.short||m.name;
+  const cml=$('cModelLabel');if(cml)cml.textContent=m.short||m.name;
+  const mh=$('modelHint');
+  if(mh){const ld=CLOUD_MODELS.find(x=>x.loaded);mh.textContent='当前已加载：'+(ld?ld.name:'首次对话时自动加载')+'（切换模型后首次对话约需 5~20 秒加载）';}
+}
+function renderModelList(){
+  const box=$('modelList');if(!box)return;
+  box.innerHTML='';
+  CLOUD_MODELS.forEach(m=>{
+    const el=document.createElement('div');
+    el.className='model-item'+(m.id===cloud.model?' active':'');
+    const c=m.costs||{};
+    const loadingTag=(typeof modelLoading!=='undefined'&&modelLoading&&m.id===cloud.model)?'<span class="mi-tag" style="background:#f5f5f5;color:#000000">加载中…</span>':'';
+    const loadedTag=(m.id===cloud.model&&!loadingTag&&m.loaded)?'<span class="mi-tag" style="background:#e6f4ea;color:#2f7d4f">已加载</span>':'';
+    el.innerHTML='<div class="mi-radio"></div><div class="mi-info"><div class="mi-name"><span></span><span class="mi-model"></span><span class="mi-tag"></span>'+loadingTag+loadedTag+'</div><div class="mi-desc"></div><div class="mi-cost"></div></div>';
+    el.querySelector('.mi-name span').textContent=m.name;
+    el.querySelector('.mi-model').textContent=m.model||'';
+    el.querySelector('.mi-tag').textContent=m.tag||'';
+    el.querySelector('.mi-desc').textContent=m.desc||'';
+    el.querySelector('.mi-cost').textContent='积分消耗：简单 '+c.easy+' · 普通 '+c.normal+' · 深入 '+c.hard;
+    el.onclick=()=>selectCloudModel(m.id);
+    box.appendChild(el);
+  });
+}
+let modelLoading=false;
+async function selectCloudModel(id){
+  if(modelLoading){toast('模型正在加载，请稍候');return}
+  const m=CLOUD_MODELS.find(x=>x.id===id);if(!m)return;
+  if(cloud.model===id){closeModelModal();return}
+  cloud.model=id;saveCloud();
+  modelLoading=true;
+  renderModelList();renderCloudPlans();refreshModeUI();
+  const mh=$('modelHint');if(mh)mh.textContent='正在加载 '+m.name+'…（约 5~20 秒，请稍候）';
+  toast('正在切换并加载 '+m.name+'…');
+  try{
+    const j=await cloudFetch('/api/preload',{model:id});
+    if(j.models)CLOUD_MODELS=j.models;
+    toast(m.name+' 已就绪');
+  }catch(e){
+    toast('模型将在首次对话时加载', '');
+  }finally{
+    modelLoading=false;
+    renderModelList();renderCloudPlans();refreshModeUI();
+    closeModelModal();
+  }
+}
+function openModelModal(){renderModelList();renderCloudPlans();$('modelModal').classList.add('show')}
+function closeModelModal(){const el=$('modelModal');if(el)el.classList.remove('show')}
+function applyServerCfg(j){
+  if(!j)return;
+  if(j.checkin_bonus!=null)serverCfg.checkin_bonus=+j.checkin_bonus||500;
+  if(j.register_bonus!=null)serverCfg.register_bonus=+j.register_bonus||200;
+  if(j.buy_url!=null)serverCfg.buy_url=j.buy_url||'';
+  if(j.buy_note)serverCfg.buy_note=j.buy_note;
+  applyLevels(j.levels);
+  if(j.models)applyModels(j.models);
+  renderCloudPlans();
+  if(cloudLoggedIn())updateCloudBadges();
+}
+async function loadServerConfig(){
+  try{
+    const r=await fetch(cloudUrl('/api/config'),{cache:'no-store'});
+    if(!r.ok)return;
+    applyServerCfg(await r.json());
+  }catch(e){}
+}
+function shortEmail(e){e=String(e||'');return e.length>22?e.slice(0,19)+'…':e}
+function applyAvatar(){
+  const av=cloud.avatar||'';
+  const acc=$('accAvatar'),sb=$('sbAvatar'),pick=$('avPick');
+  if(acc)acc.innerHTML=av?('<img src="'+av+'" alt="头像">'):'◈';
+  if(sb)sb.innerHTML=av?('<img src="'+av+'" alt="头像">'):'我';
+  if(pick)pick.textContent=av?'📷 更换头像':'📷 从相册选头像';
+}
+function updateCloudBadges(){
+  const pts=cloud.points||0, logged=cloudLoggedIn();
+  const lv=CLOUD_LEVELS[cloud.level]||CLOUD_LEVELS.normal;
+  $('ptsChipNum').textContent=pts;
+  $('ptsChip').style.display=(state.mode!=='api'&&logged)?'':'none';
+  if(logged){
+    $('cuEmail').textContent=cloud.email||'';
+    $('cuPts').textContent=pts;
+    const ck=$('cCheckin');ck.disabled=!cloud.canCheckin;
+    ck.textContent=cloud.canCheckin?('每日签到 +'+(serverCfg.checkin_bonus||500)):'今日已签到 ✓';
+    document.querySelectorAll('#cLevels button').forEach(b=>b.classList.toggle('on',b.dataset.level===(cloud.level||'normal')));
+    $('sbAccName').textContent=shortEmail(cloud.email||'我的账号');
+    $('sbAccSub').textContent=pts+' 积分 · '+(cloudModel().short||cloudModel().name);
+    applyAvatar();
+    $('modeAccText').textContent='已登录：'+(cloud.email||'')+' · '+pts+' 积分';
+    $('modeAccBtn').textContent='个人中心';
+    $('accSub').textContent='积分 · 签到 · 兑换 · 对话云端同步 · API 配置同步';
+    $('accAdminLink').style.display=cloud.isAdmin?'':'none';
+    if(cloud.isAdmin)$('accAdminLink').href=ADMIN_URL;
+    renderCloudPlans();
+  }else{
+    $('sbAccName').textContent='注册 / 登录';
+    $('sbAccSub').textContent='云端 AI · 注册送 '+(serverCfg.register_bonus||200)+' 积分';
+    applyAvatar();
+    $('modeAccText').textContent='尚未登录云端 AI 账号，注册即送 '+(serverCfg.register_bonus||200)+' 积分';
+    $('modeAccBtn').textContent='去注册';
+    $('accSub').textContent='注册 / 登录云端 AI 账号';
+    $('accAdminLink').style.display='none';
+  }
+}
+let authTab='register';
+function setAuthTab(tab){
+  authTab=tab;
+  $('ctabRegister').classList.toggle('on',tab==='register');
+  $('ctabLogin').classList.toggle('on',tab==='login');
+  $('cCodeRow').style.display=tab==='register'?'':'none';
+  $('cSubmit').textContent=tab==='register'?'注册并登录':'登录';
+  $('cPwd').placeholder=tab==='login'?'你的登录密码':'至少 6 位';
+  $('cPwd').autocomplete=tab==='login'?'current-password':'new-password';
+  $('cEmail').type=tab==='login'?'text':'email';
+  $('cEmail').placeholder=tab==='login'?'注册邮箱 / 管理员账号 admin':'用于接收验证码的邮箱（注册后即账号）';
+  $('cMsg').textContent='';
+}
+function refreshCloudUI(){
+  const logged=cloudLoggedIn();
+  $('cloudAuthView').style.display=logged?'none':'';
+  $('cloudUserView').style.display=logged?'':'none';
+  $('cMsg').textContent='';
+  updateCloudBadges();
+  renderBanStates();
+}
+let codeTimer=null;
+async function sendVerifyCode(){
+  const email=$('cEmail').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('请输入正确的邮箱地址','err');return}
+  const btn=$('cSendCode');
+  btn.disabled=true;btn.textContent='发送中…';
+  try{
+    const r=await fetch(cloudUrl('/api/send-code'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,purpose:'register'})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'发送失败');
+    toast('验证码已发送，请到邮箱查看（可能在垃圾箱）');
+    let n=60;btn.textContent=n+'s';
+    clearInterval(codeTimer);
+    codeTimer=setInterval(()=>{n--;if(n<=0){clearInterval(codeTimer);btn.disabled=false;btn.textContent='重新发送'}else btn.textContent=n+'s'},1000);
+  }catch(e){btn.disabled=false;btn.textContent='发送验证码';toast(e.message,'err')}
+}
+async function cloudSubmit(){
+  const email=$('cEmail').value.trim(),pwd=$('cPwd').value,code=$('cCode').value.trim();
+  if(!email){toast('请输入邮箱','err');return}
+  if(pwd.length<6){toast('密码至少 6 位','err');return}
+  if(authTab==='register'&&!code){toast('请输入邮箱验证码','err');return}
+  const btn=$('cSubmit');if(btn.disabled)return;
+  btn.disabled=true;btn.textContent='请稍候…';
+  try{
+    const j=authTab==='register'
+      ?await cloudFetch('/api/register',{email:email,code:code,password:pwd})
+      :await cloudFetch('/api/login',{email:email,password:pwd});
+    if(!j.token)throw new Error('登录失败，请重试');
+    cloud.token=j.token;cloud.email=j.email||email;cloud.points=j.points||0;cloud.canCheckin=true;cloud.isAdmin=!!j.is_admin;cloud.avatar=j.avatar||'';
+    saveCloud();
+    toast(authTab==='register'?('注册成功，赠送 '+cloud.points+' 积分！'):'登录成功');
+    $('cCode').value='';$('cPwd').value='';
+    applyAvatar();refreshCloudUI();refreshModeUI();syncCloudMe();
+  }catch(e){$('cMsg').textContent=e.message;toast(e.message,'err')}
+  finally{btn.disabled=false;btn.textContent=authTab==='register'?'注册并登录':'登录'}
+}
+async function syncCloudMe(){
+  if(!cloud.token)return;
+  try{
+    const j=await cloudFetch('/api/me');
+    const oldAv=cloud.avatar||'';
+    cloud.email=j.email||cloud.email;cloud.points=j.points;cloud.canCheckin=!!j.can_checkin;cloud.isAdmin=!!j.is_admin;
+    cloud.banned=!!j.banned;cloud.banReason=j.ban_reason||'';cloud.bannedAt=j.banned_at||'';
+    cloud.deletePending=!!j.delete_pending;cloud.deleteRequestedAt=j.delete_requested_at||'';
+    cloud.appealPending=!!j.appeal_pending;
+    if(j.avatar!==undefined)cloud.avatar=j.avatar||'';
+    if(j.checkin_bonus!=null)serverCfg.checkin_bonus=+j.checkin_bonus||500;
+    if(j.buy_url!=null)serverCfg.buy_url=j.buy_url||'';
+    if(j.buy_note)serverCfg.buy_note=j.buy_note;
+    if(j.levels)applyLevels(j.levels);
+    if(j.models)applyModels(j.models);
+    saveCloud();updateCloudBadges();renderBanStates();applyAvatar();renderCloudPlans();
+    syncCloudChats();syncApiConfigs();
+    if((cloud.avatar||'')!==oldAv&&currentChat())renderMessages();
+  }catch(e){refreshCloudUI();refreshModeUI();}
+}
+async function cloudCheckin(){
+  const btn=$('cCheckin');if(btn.disabled)return;btn.disabled=true;
+  try{
+    const j=await cloudFetch('/api/checkin');
+    cloud.points=j.points;cloud.canCheckin=false;saveCloud();
+    updateCloudBadges();refreshModeUI();
+    toast('签到成功，+'+(j.bonus||500)+' 积分！');
+  }catch(e){toast(e.message,'err');btn.disabled=false}
+}
+function logoutCloud(tip){
+  cloud.token='';cloud.email='';cloud.points=0;cloud.canCheckin=true;cloud.isAdmin=false;cloud.avatar='';
+  cloud.banned=false;cloud.banReason='';cloud.bannedAt='';cloud.deletePending=false;cloud.deleteRequestedAt='';cloud.appealPending=false;
+  saveCloud();applyAvatar();
+  refreshCloudUI();refreshModeUI();
+  if(tip!==false)toast('已退出登录');
+}
+/* ---------- 封禁提示 / 误封反馈 / 注销账号 ---------- */
+function openAppealModal(){
+  if(!cloudLoggedIn()){toast('请先登录账号','err');return}
+  if(!cloud.banned){toast('当前账号未被封禁');return}
+  if(cloud.appealPending){toast('误封反馈已提交，等待管理员审核');return}
+  $('appealReason').value='';$('appealMsg').textContent='';
+  $('appealModal').classList.add('show');
+}
+function closeAppealModal(){$('appealModal').classList.remove('show')}
+function openBanInfoModal(){$('banInfoModal').classList.add('show')}
+function closeBanInfoModal(){$('banInfoModal').classList.remove('show')}
+async function submitAppeal(){
+  const ta=$('appealReason'), reason=(ta.value||'').trim();
+  if(!reason){$('appealMsg').style.color='#b23b2e';$('appealMsg').textContent='请填写误封理由';ta.focus();return}
+  const btn=$('appealSubmit');if(btn.disabled)return;btn.disabled=true;btn.textContent='提交中…';
+  try{
+    const j=await cloudFetch('/api/appeal',{reason:reason});
+    cloud.appealPending=true;saveCloud();renderBanStates();
+    document.querySelectorAll('.ban-card').forEach(card=>{
+      const pd=card.querySelector('.ban-pending');if(pd){pd.style.display='';pd.textContent=j.message||'误封反馈已提交，等待管理员审核'}
+      const ab=card.querySelector('[data-act="appeal"]');if(ab){ab.disabled=true;ab.textContent='已提交反馈，等待审核';ab.style.opacity='.55'}
+    });
+    closeAppealModal();toast(j.message||'误封反馈已提交，等待管理员审核');
+  }catch(e){$('appealMsg').style.color='#b23b2e';$('appealMsg').textContent=e.message||'提交失败';toast(e.message||'提交失败','err')}
+  finally{btn.disabled=false;btn.textContent='提交反馈'}
+}
+function openDeleteModal(){
+  if(!cloudLoggedIn()){toast('请先登录账号','err');return}
+  if(cloud.deletePending){toast('注销申请已提交，等待管理员审核');return}
+  $('deleteReason').value='';$('deleteMsg').textContent='';
+  $('deleteModal').classList.add('show');
+}
+function closeDeleteModal(){$('deleteModal').classList.remove('show')}
+async function submitDelete(){
+  const reason=($('deleteReason').value||'').trim();
+  const btn=$('deleteConfirm');if(btn.disabled)return;btn.disabled=true;btn.textContent='提交中…';
+  try{
+    const j=await cloudFetch('/api/account/delete-request',{reason:reason});
+    cloud.deletePending=true;cloud.deleteRequestedAt=j.created_at||new Date().toISOString();saveCloud();renderBanStates();
+    closeDeleteModal();toast(j.message||'注销申请已提交，管理员将在 3~5 个工作日内审核');
+  }catch(e){$('deleteMsg').style.color='#b23b2e';$('deleteMsg').textContent=e.message||'提交失败';toast(e.message||'提交失败','err')}
+  finally{btn.disabled=false;btn.textContent='确认提交注销申请'}
+}
+function renderBanStates(){
+  const logged=cloudLoggedIn();
+  const banner=$('accBanBanner');
+  if(banner){
+    if(logged&&cloud.banned){
+      banner.style.display='';
+      $('accBanReason').textContent=cloud.banReason?('封禁原因：'+cloud.banReason+(cloud.bannedAt?(' · '+String(cloud.bannedAt).slice(0,10)):'')):'';
+      const an=$('accAppealNote');
+      if(an){an.style.display=cloud.appealPending?'':'none';if(cloud.appealPending)an.textContent='误封反馈已提交，等待管理员审核'}
+      const ab=$('accAppealBtn');if(ab){ab.disabled=!!cloud.appealPending;ab.textContent=cloud.appealPending?'已提交反馈，等待审核':'反馈误封'}
+    }else banner.style.display='none';
+  }
+  const del=$('cDeleteAccount'),note=$('cDeleteNote');
+  if(del){
+    if(logged&&cloud.deletePending){
+      del.disabled=true;del.textContent='注销审核中';
+      if(note){note.style.display='';note.textContent='注销申请已提交，管理员将在 3~5 个工作日内审核'+(cloud.deleteRequestedAt?'（提交于 '+String(cloud.deleteRequestedAt).slice(0,10)+'）':'')}
+    }else{
+      del.disabled=false;del.textContent='申请注销账号';if(note)note.style.display='none';
+    }
+  }
+}
+
+function splitThink(raw){
+  raw=String(raw||'');
+  let m=raw.match(/<(?:think|thinking)>([\s\S]*?)<\/(?:think|thinking)>/i);
+  if(m)return {thinking:m[1].trim(),answer:raw.replace(/<(?:think|thinking)>[\s\S]*?<\/(?:think|thinking)>/i,'').trim()};
+  const ai=raw.search(/回答\s*[：:]/);
+  if(ai>=0){
+    const th=raw.slice(0,ai).replace(/^\s*思考\s*[：:]\s*/,'').trim();
+    const ans=raw.slice(ai).replace(/^回答\s*[：:]\s*/,'').trim();
+    return {thinking:th,answer:ans};
+  }
+  if(/^\s*思考\s*[：:]/.test(raw))return {thinking:raw.replace(/^\s*思考\s*[：:]\s*/,'').trim(),answer:''};
+  if(/^\s*回答\s*[：:]/.test(raw))return {thinking:'',answer:raw.replace(/^\s*回答\s*[：:]\s*/,'').trim()};
+  return {thinking:'',answer:raw.trim()};
+}
+
+function needsWebLookup(q){
+  q=String(q||'');
+  if(!q)return false;
+  if(/https?:\/\//i.test(q))return true;
+  if(/(天气|气温|温度|下雨|降雨|下雪|刮风|台风|空气质量|紫外线|穿什么|冷吗|热吗)/.test(q))return true;
+  if(/(新闻|最新|实时|股价|汇率|油价|金价|银价|房价|比分|赛程|战况|电影|航班|火车|高铁|机票|招聘|价格|多少钱|发布|上市|热搜|排名|排行|现任|总统|主席|首相|地震|新增|政策|新规|几点|开幕|闭幕|直播|结果|冠军|财报|市值|搜索|搜一下|查一下|帮我查|联网|上网查|大事|消息|赛况)/.test(q))return true;
+  if(/20(2[4-9])/.test(q))return true;
+  if(/(快递|物流|单号|运单|包裹|股票|股价|基金|热搜|热榜|节假日|放假|调休|翻译|汇率|购物|比价|优惠券|折扣|价格|多少钱|IP|归属地|简报|早报)/i.test(q))return true;
+  return false;
+}
+async function webContextFor(q){
+  if(!needsWebLookup(q))return '';
+  try{
+    toast('正在联网检索…');
+    const r=await fetch(cloudUrl('/api/web')+'&q='+encodeURIComponent(String(q).slice(0,300)),{cache:'no-store'});
+    if(!r.ok)return '';
+    const j=await r.json();
+    return j.context||'';
+  }catch(e){return ''}
+}
+async function extractFilesForApi(files){
+  if(!files||!files.length)return '';
+  try{
+    const r=await fetch(cloudUrl('/api/extract'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:files.map(f=>({name:f.name,mime:f.mime,base64:f.base64}))})});
+    if(!r.ok)return '';
+    const j=await r.json();
+    return j.text||'';
+  }catch(e){return ''}
+}
+
+async function send(){
+  if(generating){toast('正在生成中，请稍候');return}
+  const text=input.value.trim(), imgs=pendingImages.slice(), files=pendingFiles.slice();
+  if(!text&&!imgs.length&&!files.length){toast('请输入消息或附加图片/文件');return}
+  const isCloud=state.mode!=='api';
+  if(!isCloud&&!activeKey()){toast('请先在当前 API 配置中填写密钥','err');openSettings();return}
+  if(isCloud&&!cloudLoggedIn()){toast('请先注册 / 登录云端 AI 账号（注册送 200 积分）','err');openAccountModal();return}
+  const label=text||((imgs[0]&&('[图片] '+imgs[0].name))||(files[0]&&('[文件] '+files[0].name))||'新对话');
+  let chat=currentChat();
+  if(!chat){chat={id:uid(),title:fmtTitle(label),messages:[],createdAt:Date.now(),updatedAt:Date.now()};state.chats.push(chat);state.activeId=chat.id}
+  const userMsg={role:'user',content:text,images:imgs.length?imgs:undefined,files:files.length?files.map(f=>({name:f.name,mime:f.mime,size:f.size})):undefined};
+  chat.messages.push(userMsg);
+  chat.updatedAt=Date.now();
+  if(chat.messages.length===1)chat.title=fmtTitle(label);
+  save();renderList();
+  appendMessage(userMsg);
+  input.value='';pendingImages=[];pendingFiles=[];renderAttachPreview();autoResize();
+
+  if(isCloud && cloud.banned){
+    const bm={role:'assistant',content:'',_ban:true,_banReason:cloud.banReason||''};
+    chat.messages.push(bm);
+    appendMessage(bm);
+    autoStick=true;scrollBottom(true);
+    save();renderList();
+    return;
+  }
+
+  const assistantMsg={role:'assistant',content:'',reasoning:'',steps:[],_pending:true,_start:Date.now()};
+  chat.messages.push(assistantMsg);
+  const node=appendMessage(assistantMsg);
+  generating=true;updateSendBtn();scrollBottom(true);
+  notifAskPerm();notifStart(isCloud?'正在思考并联网检索…':'正在请求在线 API…');
+  abortCtrl=new AbortController();
+  let full='';
+  const _sendStart=Date.now();let _lastWaitSec=-1;
+  const waitTimer=setInterval(()=>{
+    if(!assistantMsg._pending||!node._think)return;
+    const sec=Math.round((Date.now()-_sendStart)/1000);
+    if(sec!==_lastWaitSec){_lastWaitSec=sec;assistantMsg._waitText='正在等待响应… '+sec+' 秒';renderThink(node,assistantMsg,true)}
+  },1000);
+  addThinkStep(assistantMsg,'收到问题',isCloud?'已提交，正在调用工具':'已提交在线 API 请求',null,node);
+  if(isCloud){
+    if(imgs.length||files.length)addThinkStep(assistantMsg,'附件待解析',(imgs.length?imgs.length+' 张图片':'')+(files.length?(files.length?'、':'')+files.length+' 个文件':''),null,node);
+    addThinkStep(assistantMsg,'实时信息检查',/天气|气温|新闻|最新|价格|比分|查询|查一下|搜索|搜一下/.test(text)?'检测到实时问题，将自动联网检索':'普通问题，无需联网',null,node);
+  }
+
+  // ---------- 云端 AI 生成（服务端模型 + 积分） ----------
+  if(isCloud){
+    const level=cloud.level||'normal';
+    const reqId='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    try{
+      const history=chat.messages.slice(0,-2).filter(m=>(m.role==='user'||m.role==='assistant')&&m.content).slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,1000)}));
+      if(isNativeApp()){
+        const cloudPayload={message:text,history:history,level:level,model:cloud.model||'qwen35_9b',stream:false,req_id:reqId};
+        if(imgs.length)cloudPayload.images=imgs.map(im=>({name:im.name,mime:im.mime,base64:im.base64}));
+        if(files.length)cloudPayload.files=files.map(f=>({name:f.name,mime:f.mime,base64:f.base64}));
+        const j=await cloudFetch('/api/chat',cloudPayload,{signal:abortCtrl.signal});
+        mergeThinkSteps(assistantMsg,j.steps,node);
+        addThinkStep(assistantMsg,'回答已返回','已收到完整回答',Date.now()-_sendStart,node);
+        if(j.points!==undefined&&j.points!==null){cloud.points=j.points;saveCloud();updateCloudBadges()}
+        assistantMsg.reasoning=j.thinking||'';
+        const out=j.answer||j.text||'';
+        if(out){
+          const t0=Date.now(), dur=Math.min(1100,Math.max(160,out.length*2));
+          let shown=0;
+          await new Promise(res=>{
+            function tick(){
+              if(abortCtrl&&abortCtrl.signal.aborted){res();return}
+              const p=Math.min(1,(Date.now()-t0)/dur);
+              const n=Math.ceil(out.length*p);
+              if(n!==shown){
+                shown=n;
+                assistantMsg.content=out.slice(0,n);
+                if(node._md)node._md.innerHTML=mdToHtml(assistantMsg.content)+'<span class="cursor"></span>';
+                renderThink(node,assistantMsg,true);scrollBottom();
+              }
+              if(p<1)requestAnimationFrame(tick);else res();
+            }
+            requestAnimationFrame(tick);
+          });
+        }
+        assistantMsg.content=out;
+      }else{
+        const streamBody={message:text,history:history,level:level,model:cloud.model||'qwen35_9b',stream:true,req_id:reqId};
+        if(imgs.length)streamBody.images=imgs.map(im=>({name:im.name,mime:im.mime,base64:im.base64}));
+        if(files.length)streamBody.files=files.map(f=>({name:f.name,mime:f.mime,base64:f.base64}));
+        const payload=JSON.stringify(streamBody);
+        let resp=null;
+        for(let attempt=0;attempt<2;attempt++){
+          try{
+            resp=await fetch(cloudUrl('/api/chat'),{method:'POST',headers:{'Content-Type':'application/json','X-Auth-Token':cloud.token},body:payload,signal:abortCtrl.signal});
+            if([500,502,503,504].includes(resp.status)&&attempt===0){toast('云端 AI 唤醒中，正在自动重试一次…');await new Promise(r=>setTimeout(r,1500));continue}
+            break;
+          }catch(err){
+            if(err&&err.name==='AbortError')throw err;
+            if(attempt===0){toast('云端 AI 唤醒中，正在自动重试一次…');await new Promise(r=>setTimeout(r,1500));continue}
+            throw new Error('云端服务唤醒失败，请再发送一次重试');
+          }
+        }
+        if(!resp){throw new Error('云端服务无响应，请再发送一次重试')}
+        if(!resp.ok){let j={};try{j=await resp.json()}catch(e){};throw new Error(j.error||('HTTP '+resp.status))}
+        const reader=resp.body.getReader(),dec=new TextDecoder();let buf='',raw='';
+        let _paintAt=0,_paintTimer=null;
+        const paintStream=()=>{
+          const sp=splitThink(raw);
+          assistantMsg.reasoning=sp.thinking;assistantMsg.content=sp.answer;
+          if(node._md)node._md.innerHTML=mdToHtml(sp.answer)+'<span class="cursor"></span>';
+          renderThink(node,assistantMsg,true);scrollBottom();
+        };
+        const schedulePaint=()=>{
+          const now=Date.now();
+          if(now-_paintAt>=80){_paintAt=now;paintStream();}
+          else if(!_paintTimer){_paintTimer=setTimeout(()=>{_paintTimer=null;_paintAt=Date.now();paintStream();},80-(now-_paintAt));}
+        };
+        while(true){
+          const rd=await reader.read();if(rd.done)break;
+          buf+=dec.decode(rd.value,{stream:true});
+          const parts=buf.split('\n');buf=parts.pop();
+          for(const line of parts){
+            const l=line.trim();if(!l.startsWith('data:'))continue;
+            const ds=l.slice(5).trim();if(!ds||ds==='[DONE]')continue;
+            let ev;try{ev=JSON.parse(ds)}catch(e){continue}
+            if(ev.error)throw new Error(ev.error);
+            if(ev.steps)mergeThinkSteps(assistantMsg,ev.steps,node);
+            if(ev.text){
+              raw+=ev.text;
+              schedulePaint();
+            }
+            if(ev.done&&ev.points!==undefined){cloud.points=ev.points;saveCloud();updateCloudBadges()}
+            if(ev.done)addThinkStep(assistantMsg,'回答已返回','流式输出完成',Date.now()-_sendStart,node);
+          }
+        }
+        if(_paintTimer){clearTimeout(_paintTimer);_paintTimer=null;}
+        if(raw){const spF=splitThink(raw);assistantMsg.reasoning=spF.thinking;assistantMsg.content=spF.answer;}
+      }
+      if(!assistantMsg.content&&!assistantMsg.reasoning)assistantMsg.content='（模型未返回内容，请重试）';
+    }catch(e){
+      const aborted=String(e&&e.name)==='AbortError';
+      if(!aborted && (e.banned || (e.status===403 && /封禁/.test(String(e.message||''))))){
+        cloud.banned=true;cloud.banReason=e.ban_reason||cloud.banReason||'';saveCloud();renderBanStates();
+        assistantMsg._ban=true;assistantMsg._banReason=cloud.banReason;assistantMsg._notifFail='账号已被封禁';
+        try{node.remove()}catch(err){}
+        appendMessage(assistantMsg);
+        chat.updatedAt=Date.now();save();renderList();
+      }else if(!aborted){
+        const msg=String((e&&e.message)||e);
+        const shownMsg=/Failed to fetch|NetworkError|Load failed|fetch failed/i.test(msg)?'网络异常（云端服务可能刚被唤醒），已自动重试一次仍失败，请再发送一次':msg;
+        assistantMsg.content=(assistantMsg.content?assistantMsg.content+'\n\n':'')+'> ⚠️ 云端请求失败：'+shownMsg;
+        assistantMsg._notifFail=shownMsg;
+        notifFail('生成失败：'+shownMsg.slice(0,40));
+        if(msg.indexOf('积分不足')>=0||e.status===402){toast(msg,'err');openRedeem();}
+      }
+    }finally{
+      clearInterval(waitTimer);
+      assistantMsg._pending=false;
+      if(!assistantMsg.content&&!assistantMsg.reasoning)addThinkStep(assistantMsg,'生成未完成','未收到内容，请重试',null,node);
+      if(assistantMsg._start){assistantMsg._thinkSecs=Math.max(1,Math.round((Date.now()-assistantMsg._start)/1000));delete assistantMsg._start}
+      if(node._md)node._md.innerHTML=mdToHtml(assistantMsg.content||'');
+      renderThink(node,assistantMsg,false);
+      chat.updatedAt=Date.now();save();renderList();pushCloudChat(chat);
+      generating=false;abortCtrl=null;updateSendBtn();scrollBottom();
+      if(!assistantMsg._notifFail){
+        const secs=assistantMsg._thinkSecs?('（'+assistantMsg._thinkSecs+' 秒）'):'';
+        notifDone('回答已完成'+secs+'，点击查看');
+      }
+    }
+    return;
+  }
+
+  // ---------- online API generation ----------
+  try{
+    const apiMsgs=chat.messages.slice(0,-1).map(m=>({role:m.role,content:m.content,images:m.images}));
+    const lastUser=apiMsgs.length?apiMsgs[apiMsgs.length-1]:null;
+    if(lastUser&&lastUser.role==='user'){
+      let extra='';
+      if(files.length){
+        addThinkStep(assistantMsg,'解析附件','正在提取文件文字',null,node);
+        try{
+          toast('正在解析附件…');const ft=await extractFilesForApi(files);
+          if(ft){extra+='\n\n【附件内容】\n'+ft;addThinkStep(assistantMsg,'附件解析完成','已提取 '+ft.length+' 字',null,node)}
+          else addThinkStep(assistantMsg,'附件解析完成','未提取到文字',null,node);
+        }catch(e){addThinkStep(assistantMsg,'附件解析失败',e.message,null,node)}
+      }
+      const needWeb=/天气|气温|新闻|最新|价格|比分|查询|查一下|搜索|搜一下|http/i.test(String(lastUser.content||''));
+      addThinkStep(assistantMsg,'联网检查',needWeb?'检测到实时/链接内容，正在联网检索':'普通问题，无需联网',null,node);
+      const wctx=await webContextFor(String(lastUser.content||''));
+      if(wctx){extra+='\n\n'+wctx;addThinkStep(assistantMsg,'联网完成','已获取实时信息 '+wctx.length+' 字',null,node)}
+      const ap=(draft&&draft.provider==='anthropic')?'Claude':'OpenAI 兼容';
+      const am=draft?((draft.provider==='anthropic')?draft.model:draft.openaiModel):'';
+      addThinkStep(assistantMsg,'调用在线 API',(ap+' · '+(am||'')).trim(),null,node);
+      if(extra)lastUser.content=(lastUser.content||'')+extra;
+    }
+    await streamChat(apiMsgs,(delta,kind)=>{
+      if(kind==='reasoning'){
+        assistantMsg.reasoning=(assistantMsg.reasoning||'')+delta;
+        renderThink(node,assistantMsg,true);
+      }else{
+        full+=delta;assistantMsg.content=full;
+        if(node._md)node._md.innerHTML=mdToHtml(full)+'<span class="cursor"></span>';
+      }
+      scrollBottom();
+    },abortCtrl.signal);
+    if(!full&&!assistantMsg.reasoning)full='（接口未返回文本，请检查模型名称与密钥权限）';
+  }catch(e){
+    full=(full||'')+'\n\n> ⚠️ 请求失败：'+e.message;
+    notifFail('请求失败：'+String(e.message).slice(0,40));
+    if(String(e.message).includes('Failed to fetch')||String(e.message).includes('NetworkError')||String(e.message).includes('Load failed')){
+      full+='\n> 无法连接到接口。请检查：① 手机网络是否正常；② Base URL 是否填写正确（应到 /v1 这一级）；③ 密钥是否有效。';
+    }
+  }finally{
+    clearInterval(waitTimer);
+    if(!String(full).includes('⚠️ 请求失败'))notifDone('回答已完成，点击查看');
+    assistantMsg.content=full.trim();assistantMsg._pending=false;
+    addThinkStep(assistantMsg,'流式输出完成','已收到全部内容',Date.now()-_sendStart,node);
+    if(assistantMsg._start){assistantMsg._thinkSecs=Math.max(1,Math.round((Date.now()-assistantMsg._start)/1000));delete assistantMsg._start}
+    if(node._md)node._md.innerHTML=mdToHtml(assistantMsg.content);
+    renderThink(node,assistantMsg,false);
+    chat.updatedAt=Date.now();save();renderList();pushCloudChat(chat);
+    generating=false;abortCtrl=null;updateSendBtn();scrollBottom();
+  }
+}
+function updateSendBtn(){
+  if(generating){sendBtn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';sendBtn.title='停止生成';sendBtn.onclick=stopGen;}
+  else{sendBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';sendBtn.title='发送';sendBtn.onclick=send;}
+}
+function stopGen(){if(abortCtrl){abortCtrl.abort();toast('已停止生成')}}
+
+/* ============ Export ============ */
+function replyMd(m){
+  let out='';
+  if(m.steps&&m.steps.length){
+    out+='【工具调用过程】\n';
+    out+=m.steps.map(s=>'- '+(s.ms!=null?'['+(Math.max(0,s.ms)/1000).toFixed(1)+'s] ':'')+String(s.name||'')+(s.detail?' · '+s.detail:'')).join('\n')+'\n\n';
+  }
+  if(m.reasoning){
+    out+='【思考过程'+(m._thinkSecs?' · 用时 '+m._thinkSecs+' 秒':'')+'】\n';
+    out+=String(m.reasoning).split('\n').map(l=>'> '+l).join('\n')+'\n\n';
+  }
+  return out+(m.content||'');
+}
+function exportChat(){
+  const chat=currentChat();if(!chat){toast('当前没有对话');return}
+  let md='# '+chat.title+'\n\n';
+  chat.messages.forEach(m=>{
+    md+=(m.role==='user'?'## 你\n\n':'## '+aiName()+'\n\n')+(m.role==='assistant'?replyMd(m):(m.content||''))+'\n\n';
+    if(m.images&&m.images.length)md+='（含 '+m.images.length+' 张图片）\n\n';
+    if(m.files&&m.files.length)md+='（含 '+m.files.length+' 个文件：'+m.files.map(f=>f.name||'文件').join('、')+'）\n\n';
+    md+='---\n\n';
+  });
+  downloadFile(chat.title.replace(/[\\/:*?"<>|]/g,'_')+'.md',md,'text/markdown;charset=utf-8');toast('对话已导出为 .md');
+}
+
+/* ============ Download center ============ */
+function collectDownloads(){
+  const chat=currentChat();const items=[];
+  if(!chat)return items;
+  items.push({kind:'对话',name:chat.title.replace(/[\\/:*?"<>|]/g,'_')+'.md',meta:'完整对话 · Markdown',content:(function(){let md='# '+chat.title+'\n\n';chat.messages.forEach(m=>{md+=(m.role==='user'?'## 你\n\n':'## '+aiName()+'\n\n')+(m.role==='assistant'?replyMd(m):(m.content||''))+'\n\n---\n\n'});return md})(),mime:'text/markdown;charset=utf-8'});
+  chat.messages.forEach((m,i)=>{
+    if(m.role!=='assistant'||!m.content)return;
+    items.push({kind:'回复',name:'回复-'+(i+1)+'.md',meta:'第 '+i+' 条回复 · '+m.content.length+' 字'+(m.reasoning?' · 含思考':''),content:replyMd(m),mime:'text/markdown;charset=utf-8'});
+    const re=/```([^\n`]*)\n?([\s\S]*?)```/g;let mm,ci=0;
+    while((mm=re.exec(m.content))!==null){
+      ci++;const lang=(mm[1]||'text').trim(),ext=extOf(lang);
+      items.push({kind:'代码',name:'代码-'+i+'-'+ci+'.'+ext,meta:lang+' · 代码块',content:mm[2].replace(/\n$/,''),mime:'text/plain;charset=utf-8'});
+    }
+  });
+  return items;
+}
+function renderDownloads(){
+  const box=$('downloadList');box.innerHTML='';
+  const items=collectDownloads();
+  if(!items.length){box.innerHTML='<div class="dl-empty">当前没有对话内容可下载，先聊几句吧～</div>';return}
+  const groups={};items.forEach(it=>{(groups[it.kind]=groups[it.kind]||[]).push(it)});
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>';
+  for(const kind of ['对话','回复','代码']){
+    if(!groups[kind]||!groups[kind].length)continue;
+    const lab=document.createElement('div');lab.className='dl-group-label';lab.textContent=kind+'（'+groups[kind].length+'）';box.appendChild(lab);
+    groups[kind].forEach(it=>{
+      const el=document.createElement('div');el.className='dl-item';
+      el.innerHTML='<div class="dl-ic">'+icon+'</div><div class="dl-info"><div class="dl-name"></div><div class="dl-meta"></div></div><button class="dl-btn">下载</button>';
+      el.querySelector('.dl-name').textContent=it.name;
+      el.querySelector('.dl-meta').textContent=it.meta;
+      el.querySelector('.dl-btn').onclick=()=>{downloadFile(it.name,it.content,it.mime);toast('已下载：'+it.name)};
+      box.appendChild(el);
+    });
+  }
+}
+function openDownloads(){renderDownloads();$('downloadsModal').classList.add('show')}
+function closeDownloads(){$('downloadsModal').classList.remove('show')}
+
+/* ============ Profile management ============ */
+let editingProfileId=null, draft=null;
+function openSettings(){
+  editingProfileId=null;draft=null;
+  renderProfileList();
+  $('profileListView').style.display='';$('profileEditView').style.display='none';
+  $('settingsSub').textContent='可创建多套，随时切换';
+  $('settingsModal').classList.add('show');
+}
+function closeSettings(){$('settingsModal').classList.remove('show')}
+function renderProfileList(){
+  const list=$('profileList');list.innerHTML='';
+  state.profiles.forEach(p=>{
+    const el=document.createElement('div');el.className='profile-item'+(p.id===state.activeProfileId?' active':'');
+    const prov=p.provider==='anthropic'?'Claude':'OpenAI 兼容';
+    const model=p.provider==='anthropic'?p.model:p.openaiModel;
+    const key=p.provider==='anthropic'?p.apiKey:p.openaiApiKey;
+    el.innerHTML='<div class="pi-radio"></div><div class="pi-info"><div class="pi-name"><span class="pi-nm"></span>'+(p.id===state.activeProfileId?'<span class="pi-badge">使用中</span>':'')+'</div><div class="pi-meta"></div></div>'+
+      '<div class="pi-acts"><button class="ed" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="del danger" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>';
+    el.querySelector('.pi-nm').textContent=p.name;
+    el.querySelector('.pi-meta').textContent=prov+' · '+model+' · '+(key?'已配置密钥':'未配置密钥');
+    el.onclick=()=>switchProfile(p.id);
+    el.querySelector('.ed').onclick=e=>{e.stopPropagation();editProfile(p.id)};
+    el.querySelector('.del').onclick=e=>{e.stopPropagation();deleteProfile(p.id)};
+    list.appendChild(el);
+  });
+  if(!state.profiles.length)list.innerHTML='<div class="empty-profiles">还没有配置</div>';
+}
+function switchProfile(id){
+  if(!state.profiles.find(p=>p.id===id))return;
+  state.activeProfileId=id;save();refreshProfileUI();refreshModeUI();renderProfileList();toast('已切换到：'+activeProfile().name);pushApiConfigs();
+}
+function setProviderUI(p){
+  document.querySelectorAll('#providerSeg button').forEach(b=>b.classList.toggle('active',b.dataset.provider===p));
+  $('baseUrlHint').textContent=p==='anthropic'?'（默认官方，可填中转地址）':'（兼容接口根地址，如 .../v1）';
+  $('baseUrlInput').placeholder=p==='anthropic'?'https://api.anthropic.com':'https://api.openai.com/v1';
+  $('modelInput').placeholder=p==='anthropic'?'claude-sonnet-4-5':'gpt-4o-mini';
+}
+function fieldsToDraft(){
+  if(!draft)return;
+  draft.name=$('profileNameInput').value.trim();
+  draft.system=$('systemInput').value;
+  const k=$('apiKeyInput').value.trim();
+  if(draft.provider==='anthropic'){draft.apiKey=k;draft.baseUrl=$('baseUrlInput').value.trim()||DEFAULT_SETTINGS.baseUrl;draft.model=$('modelInput').value.trim()||DEFAULT_SETTINGS.model}
+  else{draft.openaiApiKey=k;draft.openaiBaseUrl=$('baseUrlInput').value.trim()||DEFAULT_SETTINGS.openaiBaseUrl;draft.openaiModel=$('modelInput').value.trim()||DEFAULT_SETTINGS.openaiModel}
+}
+function draftToFields(){
+  $('profileNameInput').value=draft.name||'';
+  $('systemInput').value=draft.system||'';
+  $('apiKeyInput').value=draft.provider==='anthropic'?draft.apiKey:draft.openaiApiKey;
+  $('baseUrlInput').value=draft.provider==='anthropic'?draft.baseUrl:draft.openaiBaseUrl;
+  $('modelInput').value=draft.provider==='anthropic'?draft.model:draft.openaiModel;
+  $('testResult').textContent='';setProviderUI(draft.provider);
+}
+function showEditView(isNew,p){
+  draft=p?JSON.parse(JSON.stringify(p)):makeProfile('');
+  editingProfileId=isNew?null:p.id;
+  draftToFields();
+  $('settingsSub').textContent=isNew?'新建配置':'编辑：'+(p.name||'');
+  $('profileListView').style.display='none';$('profileEditView').style.display='';
+}
+function newProfile(){showEditView(true,null)}
+function editProfile(id){const p=state.profiles.find(x=>x.id===id);if(p)showEditView(false,p)}
+function saveProfile(){
+  fieldsToDraft();
+  if(!draft.name){toast('请填写配置名称','err');$('profileNameInput').focus();return}
+  if(editingProfileId){
+    const idx=state.profiles.findIndex(p=>p.id===editingProfileId);
+    if(idx>=0)state.profiles[idx]=Object.assign({},state.profiles[idx],draft,{id:editingProfileId});
+  }else{
+    const np=Object.assign({},draft,{id:uid()});
+    state.profiles.push(np);state.activeProfileId=np.id;
+  }
+  save();refreshProfileUI();closeSettings();toast(cloudLoggedIn()?'配置已保存，并同步到账号':'配置已保存');pushApiConfigs();
+}
+function deleteProfile(id){
+  if(state.profiles.length<=1){toast('至少需要保留一个配置','err');return}
+  const p=state.profiles.find(x=>x.id===id);if(!p)return;
+  if(!confirm('删除配置「'+p.name+'」？'))return;
+  state.profiles=state.profiles.filter(x=>x.id!==id);
+  if(state.activeProfileId===id)state.activeProfileId=state.profiles[0].id;
+  save();refreshProfileUI();renderProfileList();toast('已删除配置');pushApiConfigs();
+}
+async function testConnection(){
+  fieldsToDraft();const res=$('testResult');res.textContent='测试中…';res.style.color='';
+  const msgs=[{role:'user',content:'请只回复：OK'}];
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    let got='';await streamChat(msgs,d=>got+=d,ctrl.signal,draft);
+    res.textContent=got.trim()?'✅ 连接成功':'⚠️ 已连接但无文本返回';res.style.color='#2e8b57';
+  }catch(e){res.textContent='❌ '+e.message.slice(0,60);res.style.color='#b23b2e'}
+  finally{clearTimeout(timer)}
+}
+
+/* ============ Status / names ============ */
+function refreshProfileUI(){
+  const p=activeProfile();
+  const nm=aiName();
+  $('topModelName').textContent=nm;
+  $('compModelName').textContent=nm;
+  input.placeholder='给 '+nm+' 发送消息…';
+  $('topProfileName').textContent=p.name;
+  $('statusDot').classList.toggle('on',!!activeKey());
+}
+
+/* ============ Sidebar controls ============ */
+function isNarrow(){return window.matchMedia('(max-width:760px)').matches}
+function closeSidebar(){if(isNarrow()){$('sidebar').classList.add('collapsed');$('overlay').classList.remove('show')}}
+function openSidebar(){$('sidebar').classList.remove('collapsed');if(isNarrow())$('overlay').classList.add('show')}
+
+/* ============ PWA install ============ */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBanner').classList.add('show')});
+$('installGo').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice;if(c.outcome==='accepted')toast('已添加到桌面');deferredPrompt=null;$('installBanner').classList.remove('show')}else{toast('请通过浏览器菜单「添加到主屏幕」安装')}};
+$('installX').onclick=()=>$('installBanner').classList.remove('show');
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+/* ============ Events ============ */
+$('newChatBtn').onclick=newChat;
+$('searchInput').oninput=renderList;
+$('accountBtn').onclick=openAccountModal;
+$('modelBtnTop').onclick=()=>{if(state.mode!=='api')openModelModal();else openSettings()};
+$('profileChip').onclick=openSettings;
+$('modelBtnComposer').onclick=()=>{if(state.mode!=='api')openModelModal();else openSettings()};
+$('closeSettings').onclick=closeSettings;
+$('settingsModal').onclick=e=>{if(e.target===$('settingsModal'))closeSettings()};
+$('downloadsBtn').onclick=openDownloads;
+$('closeDownloads').onclick=closeDownloads;
+$('downloadsModal').onclick=e=>{if(e.target===$('downloadsModal'))closeDownloads()};
+$('exportChatBtn').onclick=exportChat;
+$('newProfileBtn').onclick=newProfile;
+$('backToListBtn').onclick=()=>{renderProfileList();$('profileEditView').style.display='none';$('profileListView').style.display='';$('settingsSub').textContent='可创建多套，随时切换'};
+$('saveProfileBtn').onclick=saveProfile;
+$('testBtn').onclick=testConnection;
+$('collapseBtn').onclick=()=>{$('sidebar').classList.add('collapsed')};
+$('hambBtn').onclick=openSidebar;
+$('overlay').onclick=closeSidebar;
+document.querySelectorAll('#providerSeg button').forEach(b=>b.onclick=()=>{
+  if(!draft||draft.provider===b.dataset.provider)return;
+  fieldsToDraft();draft.provider=b.dataset.provider;draftToFields();
+});
+$('eyeBtn').onclick=()=>{const i=$('apiKeyInput');const show=i.type==='password';i.type=show?'text':'password';$('eyeBtn').textContent=show?'隐藏':'显示'};
+$('attachBtn').onclick=()=>$('fileInput').click();
+$('lightbox').onclick=e=>{if(e.target===$('lightbox'))$('lightbox').classList.remove('show')};
+// AI 回复图片 / 用户图片：点击放大（事件委托，覆盖动态渲染的消息）
+messagesEl.addEventListener('click',e=>{
+  const im=e.target.closest('.md-img,.msg-img');
+  if(im){const src=im.getAttribute('data-src')||im.src;if(src)openLightbox(src)}
+});
+input.addEventListener('input',autoResize);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+sendBtn.onclick=send;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();closeDownloads();closeAccountModal();closeModeModal();closeModelModal();$('lightbox').classList.remove('show');if(generating)stopGen()}});
+
+/* ============ Mode switching ============ */
+function refreshModeUI(){
+  const cloudMode=state.mode!=='api';
+  const chip=$('modeBtn');
+  chip.classList.toggle('api',!cloudMode);
+  $('modeIcon').textContent=cloudMode?'✦':'☁';
+  $('modeName').textContent=cloudMode?'云端AI':'在线API';
+  const lv=CLOUD_LEVELS[cloud.level]||CLOUD_LEVELS.normal;
+  const nm=aiName();
+  $('topModelName').textContent=cloudMode?(cloudModel().short||cloudModel().name):nm;
+  $('compModelName').textContent=cloudMode?('云端 · '+(cloudModel().short||cloudModel().name)+' · '+lv.name+' '+cloudModelCost(cloud.level||'normal')+'分'):nm;
+  input.placeholder='给 '+nm+' 发送消息…';
+  $('optCloud').classList.toggle('sel',cloudMode);
+  $('optApi').classList.toggle('sel',!cloudMode);
+  $('radioCloud').classList.toggle('on',cloudMode);
+  $('radioApi').classList.toggle('on',!cloudMode);
+  $('profileChip').style.display=cloudMode?'none':'';
+  $('ptsChip').style.display=(cloudMode&&cloudLoggedIn())?'':'none';
+  const rb=$('sbRedeem');if(rb)rb.style.display=(cloudMode&&cloudLoggedIn())?'':'none';
+  updateStatus();
+}
+function updateStatus(){
+  const p=$('statusDot');
+  if(state.mode!=='api'){
+    p.classList.toggle('on',cloudLoggedIn());
+    p.title=cloudLoggedIn()?'云端 AI 已登录':'云端 AI 未登录';
+  }else{
+    p.classList.toggle('on',!!activeKey());
+    p.title='API 密钥'+(activeKey()?'已配置':'未配置');
+  }
+}
+function openModeModal(){$('modeModal').classList.add('show');refreshCloudUI();refreshModeUI()}
+function closeModeModal(){$('modeModal').classList.remove('show')}
+function openAccountModal(){$('accountModal').classList.add('show');const rm=$('cRedeemMsg');if(rm)rm.textContent='';refreshCloudUI();if(cloudLoggedIn())syncCloudMe()}
+function closeAccountModal(){$('accountModal').classList.remove('show')}
+function setMode(m){
+  state.mode=m==='api'?'api':'cloud';save();refreshModeUI();closeModeModal();
+  if(state.mode==='cloud'&&!cloudLoggedIn()){openAccountModal();return}
+  toast(state.mode==='cloud'?'已切换到云端 AI（积分制）':'已切换到在线 API');
+}
+/* 版本更新检查 */
+async function checkUpdate(){
+  try{
+    const r=await fetch(cloudUrl('/api/update')+'&version='+encodeURIComponent(APP_VERSION),{cache:'no-store'});
+    if(!r.ok)return;
+    const j=await r.json();
+    if(j&&j.has_update){
+      $('updVer').textContent='v'+j.latest_version;
+      $('updNote').textContent=j.update_note||'发现新版本，建议更新后使用。';
+      $('updTime').textContent=j.update_time?('发布时间：'+String(j.update_time).replace('T',' ').slice(0,16)):'';
+      $('updLink').href=j.latest_url||'https://workbuddy.link/p/3MKMwRoi9LElg1cJAZSIjB';
+      $('updateModal').classList.add('show');
+    }
+  }catch(e){}
+}
+$('closeUpdateModal').onclick=()=>$('updateModal').classList.remove('show');
+$('updLater').onclick=()=>$('updateModal').classList.remove('show');
+$('updateModal').onclick=e=>{if(e.target===$('updateModal'))$('updateModal').classList.remove('show')};
+/* 云端心跳：保持沙箱活跃（每 2 分钟一次，切回前台立即 ping） */
+function cloudPing(){if(!cloudLoggedIn())return;fetch(cloudUrl('/api/health'),{cache:'no-store'}).catch(()=>{})}
+setInterval(()=>{if(!document.hidden)cloudPing()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudPing()});
+
+/* 云端 AI 事件 */
+$('cBuy').onclick=()=>{if(!serverCfg.buy_url){toast('管理员暂未设置购买积分链接','err');return}window.open(serverCfg.buy_url,'_blank')};
+$('cHome').onclick=()=>{
+  const url=CLOUD_BASE+'/user?sharecode='+CLOUD_SC+(cloud.token?'&token='+encodeURIComponent(cloud.token):'');
+  const f=$('homeFrame');if(f)f.src=url;
+  const nl=$('homeOpenNew');if(nl)nl.href=url;
+  $('homeModal').classList.add('show');
+};
+$('cRedeemBtn').onclick=async()=>{
+  const inp=$('cRedeemInput'),code=inp.value.trim().toUpperCase();
+  if(!code){toast('请输入兑换码','err');return}
+  if(!cloudLoggedIn()){toast('请先登录账号','err');return}
+  const b=$('cRedeemBtn');b.disabled=true;b.textContent='兑换中…';
+  try{
+    const j=await cloudFetch('/api/redeem',{code:code});
+    inp.value='';cloud.points=j.points;saveCloud();
+    updateCloudBadges();refreshModeUI();
+    const rm=$('cRedeemMsg');if(rm){rm.style.color='#2f7d4f';rm.textContent='兑换成功，+'+j.added+' 积分，当前共 '+j.points+' 积分'}
+    toast('兑换成功，+'+j.added+' 积分！当前 '+j.points+' 积分');
+  }catch(e){const rm=$('cRedeemMsg');if(rm){rm.style.color='#b23b2e';rm.textContent=e.message||'兑换失败'};toast(e.message,'err')}
+  finally{b.disabled=false;b.textContent='兑换'}
+};
+/* 侧边栏 / 积分不足时直达兑换码入口 */
+/* 头像：从相册选择 → 裁剪压缩成 160x160 JPEG → 上传云端并在对话中显示 */
+async function uploadAvatar(data){
+  try{
+    const j=await cloudFetch('/api/avatar',{avatar:data});
+    cloud.avatar=j.avatar||data;saveCloud();applyAvatar();
+    if(currentChat())renderMessages();
+    toast('头像已更新，会显示在对话消息旁');
+  }catch(e){toast(e.message||'头像保存失败','err')}
+}
+function pickAvatar(){
+  if(!cloudLoggedIn()){toast('请先登录或注册账号','err');return}
+  $('avatarInput').click();
+}
+function handleAvatarFile(f){
+  if(!f)return;
+  if(!/^image\//i.test(f.type||'')){toast('请选择图片文件','err');return}
+  if(f.size>12*1024*1024){toast('图片太大，请选择 12MB 以内的图片','err');return}
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const size=160,cv=document.createElement('canvas');cv.width=size;cv.height=size;
+      const ctx=cv.getContext('2d');
+      const side=Math.min(img.width||size,img.height||size);
+      const sx=((img.width||size)-side)/2,sy=((img.height||size)-side)/2;
+      ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+      let data='';
+      try{data=cv.toDataURL('image/jpeg',0.86)}catch(e){}
+      if(!data){toast('图片处理失败，请换一张','err');return}
+      uploadAvatar(data);
+    };
+    img.onerror=()=>toast('无法读取这张图片，请换一张','err');
+    img.src=fr.result;
+  };
+  fr.onerror=()=>toast('读取图片失败，请重试','err');
+  fr.readAsDataURL(f);
+}
+$('avPick').onclick=pickAvatar;
+$('accAvatar').onclick=pickAvatar;
+$('avatarInput').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';handleAvatarFile(f)};
+
+function openRedeem(){
+  openAccountModal();
+  if(!cloudLoggedIn()){toast('请先登录或注册账号，再兑换积分');return}
+  setTimeout(()=>{const r=$('cRedeemInput');if(r){try{r.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}r.focus()}},300);
+}
+$('sbRedeem').onclick=openRedeem;
+$('cRedeemInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cRedeemBtn').click()}});
+$('ctabRegister').onclick=()=>setAuthTab('register');
+$('ctabLogin').onclick=()=>setAuthTab('login');
+$('cSendCode').onclick=sendVerifyCode;
+$('cSubmit').onclick=cloudSubmit;
+$('cCheckin').onclick=cloudCheckin;
+$('cLogout').onclick=()=>logoutCloud();
+/* 封禁 / 误封反馈 / 注销 / 个人主页内嵌 */
+if($('accAppealBtn'))$('accAppealBtn').onclick=openAppealModal;
+if($('appealCancel'))$('appealCancel').onclick=closeAppealModal;
+if($('appealSubmit'))$('appealSubmit').onclick=submitAppeal;
+if($('closeAppealModal'))$('closeAppealModal').onclick=closeAppealModal;
+if($('appealModal'))$('appealModal').onclick=e=>{if(e.target===$('appealModal'))closeAppealModal()};
+if($('banInfoAppeal'))$('banInfoAppeal').onclick=()=>{closeBanInfoModal();openAppealModal()};
+if($('closeBanInfoModal'))$('closeBanInfoModal').onclick=closeBanInfoModal;
+if($('banInfoModal'))$('banInfoModal').onclick=e=>{if(e.target===$('banInfoModal'))closeBanInfoModal()};
+if($('cDeleteAccount'))$('cDeleteAccount').onclick=openDeleteModal;
+if($('deleteCancel'))$('deleteCancel').onclick=closeDeleteModal;
+if($('closeDeleteModal'))$('closeDeleteModal').onclick=closeDeleteModal;
+if($('deleteConfirm'))$('deleteConfirm').onclick=submitDelete;
+if($('deleteModal'))$('deleteModal').onclick=e=>{if(e.target===$('deleteModal'))closeDeleteModal()};
+if($('closeHomeModal'))$('closeHomeModal').onclick=()=>$('homeModal').classList.remove('show');
+if($('homeModal'))$('homeModal').onclick=e=>{if(e.target===$('homeModal'))$('homeModal').classList.remove('show')};
+window.addEventListener('message',e=>{if(e&&e.data==='wristai-close-home'){const hm=$('homeModal');if(hm)hm.classList.remove('show')}});
+$('ptsChip').onclick=openAccountModal;
+document.querySelectorAll('#cLevels button').forEach(b=>b.onclick=()=>{
+  cloud.level=b.dataset.level;saveCloud();updateCloudBadges();refreshModeUI();renderCloudPlans();
+  const lv=CLOUD_LEVELS[cloud.level];toast('回答难度：'+lv.name+'（当前模型每次 '+cloudModelCost(cloud.level)+' 积分）');
+});
+
+/* ============ Init ============ */
+$('modeBtn').onclick=openModeModal;
+$('closeModeModal').onclick=closeModeModal;
+$('closeModelModal').onclick=closeModelModal;
+$('modelModal').onclick=e=>{if(e.target===$('modelModal'))closeModelModal()};
+$('cModelBtn').onclick=()=>{closeAccountModal();openModelModal()};
+$('modeModal').onclick=e=>{if(e.target===$('modeModal'))closeModeModal()};
+$('optCloud').onclick=()=>setMode('cloud');
+$('optApi').onclick=()=>setMode('api');
+if(isNarrow())$('sidebar').classList.add('collapsed');
+refreshProfileUI();refreshModeUI();renderList();renderMessages();updateSendBtn();
+refreshCloudUI();renderCloudPlans();
+loadServerConfig();
+if(cloud.token)syncCloudMe();
+setTimeout(checkUpdate,900);
+$('closeAccountModal').onclick=closeAccountModal;
+$('accountModal').onclick=e=>{if(e.target===$('accountModal'))closeAccountModal()};
+$('modeAccBtn').onclick=()=>{closeModeModal();openAccountModal()};
+$('accApiCfg').onclick=()=>{closeAccountModal();openSettings()};
+var accQQ=document.getElementById('accQQ');if(accQQ)accQQ.onclick=function(){var num='1129293146';try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(num);}catch(e){}toast&&toast('QQ 群号已复制：'+num);window.open('mqq://im/chat?chat_type=group&uin='+num+'&version=1&src_type=web','_blank');setTimeout(function(){window.open('https://qm.qq.com/qq.group/'+num,'_blank')},400);};
+/* 首次进入且未登录：自动弹出注册界面 */
+if(!cloudLoggedIn()){setTimeout(()=>{if(!cloudLoggedIn()&&!$('accountModal').classList.contains('show'))openAccountModal()},350)}
+</script>
+</body>
+</html>
